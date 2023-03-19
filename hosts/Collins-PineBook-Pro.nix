@@ -5,7 +5,6 @@
 in nixpkgs.lib.nixosSystem {
   inherit system;
   modules = [
-    {nixpkgs.config.allowUnfree = true;}
     ../system/common.nix
     ../system/nixos.nix
     ../system/xfce.nix
