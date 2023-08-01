@@ -1,14 +1,13 @@
 { pkgs, ... }: {
   imports = [
-    ./common.nix
+    ../common
     ./gnome.nix
     ./xfce.nix
     ./hyprland.nix
     ./gui.nix
+    ./plasma.nix
     ./filesystem/boot.nix
-    ./filesystem/efi.nix
     ./filesystem/btrfs.nix
-    ./filesystem/sd.nix
   ];
   networking.networkmanager.enable = true;
   time.timeZone = "America/Chicago";
@@ -31,11 +30,8 @@
   };
   environment.systemPackages = with pkgs; [
     yubikey-manager
-    yubikey-manager-qt
     yubikey-personalization
-    yubikey-personalization-gui
     yubico-piv-tool
-    yubioath-flutter
   ];
   programs.ssh.startAgent = false;
   programs.gnupg.agent = {

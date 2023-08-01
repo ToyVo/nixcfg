@@ -1,5 +1,5 @@
 { pkgs, ... }: {
-  imports = [ ./common.nix ];
+  imports = [ ../common ./alias-system-apps.nix ];
   services.nix-daemon.enable = true;
   security.pam.enableSudoTouchIdAuth = true;
   fonts.fontDir.enable = true;
@@ -9,7 +9,9 @@
     keyboard.remapCapsLockToControl = true;
   };
   environment.systemPackages = with pkgs; [
-    openssh
+    rectangle
+    utm
+    wezterm
   ];
   homebrew = {
     enable = true;
@@ -31,13 +33,11 @@
     "neovide"
     # must be installed at /Applications, nix-darwin installs it at /Applications/nix apps
     "1password"
+    "brave-browser"
   ];
   homebrew.brews = [
     # required for neovide
     "libuv"
   ];
-  homebrew.masApps = {
-    "Yubico Authenticator" = 1497506650;
-    "Wireguard" = 1451685025;
-  };
+  home-manager.sharedModules = [ ./alias-home-apps.nix ];
 }
