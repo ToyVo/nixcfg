@@ -1,4 +1,4 @@
-inputs:
+{ inputs, ... }:
 let
   system = "aarch64-linux";
 in
@@ -10,8 +10,8 @@ inputs.nixpkgs.lib.nixosSystem {
     inputs.nixpkgs.nixosModules.notDetected
     inputs.home-manager.nixosModules.home-manager
     inputs.nixvim.nixosModules.nixvim
-    ../nixos
-    ../home/toyvo
+    ../../../nixos
+    ../../../home/toyvo
     ({ lib, ... }: {
       home-manager.extraSpecialArgs = { inherit inputs system; };
       nixpkgs.hostPlatform = lib.mkDefault system;
@@ -29,7 +29,7 @@ inputs.nixpkgs.lib.nixosSystem {
         gnome.enable = true;
       };
 
-      hardware.asahi.peripheralFirmwareDirectory = ../darwin/firmware;
+      hardware.asahi.peripheralFirmwareDirectory = ./firmware;
     })
   ];
 }
