@@ -1,0 +1,26 @@
+let
+  inputs = (import ../../../.tack) { };
+  homelab = import ../../../homelab.nix;
+  stablePkgs = import inputs.nixos-stable {
+    inherit system;
+    config.allowUnfree = true;
+  };
+  system = "aarch64-darwin";
+  unstablePkgs = import inputs.nixos-unstable {
+    inherit system;
+    config.allowUnfree = true;
+  };
+in
+inputs.nix-darwin.lib.darwinSystem {
+  modules = [ ./configuration.nix ];
+  pkgs = unstablePkgs;
+  specialArgs = {
+    inherit
+      homelab
+      inputs
+      stablePkgs
+      system
+      unstablePkgs
+      ;
+  };
+}

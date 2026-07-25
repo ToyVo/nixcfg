@@ -24,6 +24,8 @@
   darwinConfigurations = {
     MacBook-Pro = import ./darwin/MacBook-Pro;
     MacMini-M1 = import ./darwin/MacMini-M1;
+    FQ-M-907WN2P9 = import ./darwin/FQ-M-907WN2P9;
+    FQ-M-6KL6HVKQ = import ./darwin/FQ-M-6KL6HVKQ;
   };
 
   homeConfigurations = {

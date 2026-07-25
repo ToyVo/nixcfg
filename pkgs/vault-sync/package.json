@@ -1,0 +1,9 @@
+{
+  "name": "vault-sync",
+  "version": "1.0.0",
+  "description": "Bidirectional sync between Proton Pass and 1Password vaults",
+  "type": "module",
+  "devDependencies": {
+    "@types/bun": "^1.3.0"
+  }
+}

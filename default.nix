@@ -103,6 +103,7 @@ let
     technitium-exporter = callPackage ./pkgs/technitium-exporter;
     toyvo-helix = callPackage ./pkgs/toyvo-helix;
     toyvo-neovim = callPackage ./pkgs/toyvo-neovim;
+    vault-sync = callPackage ./pkgs/vault-sync;
     # some-qt5-package = pkgs.libsForQt5.callPackage ./pkgs/some-qt5-package { };
   }
   // infinityAgentPackages
