@@ -34,9 +34,8 @@ in
     home = {
       packages = with pkgs; [
         ast-grep
-        inputs.nixcfg.packages.${system}.toyvo-neovim
-        inputs.nixcfg.packages.${system}.infinity-agent-cli
-        inputs.tuios.packages.${system}.tuios
+        (pkgs.callPackage ../../../pkgs/toyvo-neovim { })
+        (pkgs.callPackage ../../../pkgs/infinity-agent-cli { }).infinity-agent-cli
         proton-pass-cli
         ripgrep
         secretspec
@@ -106,6 +105,8 @@ in
       git = {
         enable = true;
         signing = {
+          # TODO: when github/forgejo/tangled all support pq signing/auth keys
+          # key = config.sops.secrets."git_toyvo_sign_mldsa44_ed25519.pub".path;
           key = config.sops.secrets."git_toyvo_sign_ed25519.pub".path;
           signByDefault = true;
         };
@@ -143,6 +144,8 @@ in
           signing = {
             backend = "ssh";
             behavior = "own";
+            # TODO: when github/forgejo/tangled all support pq signing/auth keys
+            # key = config.sops.secrets."git_toyvo_sign_mldsa44_ed25519.pub".path;
             key = config.sops.secrets."git_toyvo_sign_ed25519.pub".path;
           };
         };
@@ -184,6 +187,7 @@ in
             IdentitiesOnly = "yes";
             IdentityFile = [
               config.sops.secrets.ssh_toyvo_auth_ed25519.path
+              config.sops.secrets.ssh_toyvo_auth_mldsa44_ed25519.path
               config.sops.secrets.yubikey_usbc_ed25519_sk.path
               config.sops.secrets.yubikey_usba_ed25519_sk.path
             ];
@@ -198,6 +202,7 @@ in
               IdentitiesOnly = "yes";
               IdentityFile = [
                 config.sops.secrets.github_toyvo_auth_ed25519.path
+                config.sops.secrets.github_toyvo_auth_mldsa44_ed25519.path
                 config.sops.secrets.yubikey_usbc_ed25519_sk.path
                 config.sops.secrets.yubikey_usba_ed25519_sk.path
               ];
@@ -208,6 +213,7 @@ in
               IdentitiesOnly = "yes";
               IdentityFile = [
                 config.sops.secrets.github_toyvo_auth_ed25519.path
+                config.sops.secrets.github_toyvo_auth_mldsa44_ed25519.path
               ];
             };
             "macmini-intel" = identityConfig // {
@@ -221,6 +227,10 @@ in
             "nas" = identityConfig // {
               User = "toyvo";
               HostName = "nas.internal";
+            };
+            "framework" = identityConfig // {
+              User = "toyvo";
+              HostName = "framework.internal";
             };
             "oracle" = identityConfig // {
               User = "toyvo";
@@ -265,6 +275,12 @@ in
         github_toyvo_auth_ed25519.mode = "0600";
         "ssh_toyvo_auth_ed25519.pub".mode = "0644";
         ssh_toyvo_auth_ed25519.mode = "0600";
+        "git_toyvo_sign_mldsa44_ed25519.pub".mode = "0644";
+        git_toyvo_sign_mldsa44_ed25519.mode = "0600";
+        "github_toyvo_auth_mldsa44_ed25519.pub".mode = "0644";
+        github_toyvo_auth_mldsa44_ed25519.mode = "0600";
+        "ssh_toyvo_auth_mldsa44_ed25519.pub".mode = "0644";
+        ssh_toyvo_auth_mldsa44_ed25519.mode = "0600";
         "yubikey_usba_ed25519_sk.pub".mode = "0644";
         yubikey_usba_ed25519_sk.mode = "0600";
         "yubikey_usbc_ed25519_sk.pub".mode = "0644";

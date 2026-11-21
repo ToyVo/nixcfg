@@ -133,6 +133,24 @@
       };
     };
   };
+  framework = {
+    ip = "10.1.0.17";
+    # ethernet
+    mac = "9c:bf:0d:01:e6:0d";
+    # wifi
+    # mac = "22:c7:b7:70:a9:ff";
+    services.llama = {
+      port = 9931;
+      subdomain = "llama";
+      # API clients (pi) can't complete the authentik forward-auth login
+      # flow, so the inference API stays ungated (LAN-only domain).
+      forwardAuthGate = false;
+      displayName = "llama-server";
+      description = "Local LLM router (Strix Halo)";
+      category = "Framework";
+      icon = "sh-llama";
+    };
+  };
   immich = {
     ip = "10.200.0.12";
     services.immich = {
@@ -600,6 +618,10 @@
     };
   };
   publicKeys = {
+    "git_toyvo_sign_mldsa44_ed25519.pub" = builtins.readFile ./keys/git_toyvo_sign_mldsa44_ed25519.pub;
+    "github_toyvo_auth_mldsa44_ed25519.pub" =
+      builtins.readFile ./keys/github_toyvo_auth_mldsa44_ed25519.pub;
+    "ssh_toyvo_auth_mldsa44_ed25519.pub" = builtins.readFile ./keys/ssh_toyvo_auth_mldsa44_ed25519.pub;
     "git_toyvo_sign_ed25519.pub" =
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAiHxhZFUQIrOII6q1A5rOB3ZIzPy5mExKoKoMiRwxsC";
     "github_toyvo_auth_ed25519.pub" =
