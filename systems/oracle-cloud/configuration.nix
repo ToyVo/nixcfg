@@ -164,11 +164,7 @@
   };
   # NetBird cloud (replaces manual WireGuard).
   nixcfg.netbird.enable = true;
-  sops.secrets = {
-    cloudflare_w_dns_r_zone_token = { };
-    "discord_bot.env" = { };
-    "rclone.conf" = { };
-  };
+  sops.secrets.cloudflare_w_dns_r_zone_token = { };
   users.users.caddy.extraGroups = [ "acme" ];
   nixcfg.users.toyvo.enable = true;
   disko.devices.disk.sda = {
