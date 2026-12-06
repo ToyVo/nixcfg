@@ -622,17 +622,9 @@
     "github_toyvo_auth_mldsa44_ed25519.pub" =
       builtins.readFile ./keys/github_toyvo_auth_mldsa44_ed25519.pub;
     "ssh_toyvo_auth_mldsa44_ed25519.pub" = builtins.readFile ./keys/ssh_toyvo_auth_mldsa44_ed25519.pub;
-    "git_toyvo_sign_ed25519.pub" =
-      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAiHxhZFUQIrOII6q1A5rOB3ZIzPy5mExKoKoMiRwxsC";
-    "github_toyvo_auth_ed25519.pub" =
-      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFt+KZ8CWXZjeejGWUcatiJFUAkLJtiMyH/wSNMxxuj1 Collin@Diekvoss.com";
+    "git_toyvo_sign_rsa4096.pub" = builtins.readFile ./keys/git_toyvo_sign_rsa4096.pub;
+    "github_toyvo_auth_rsa4096.pub" = builtins.readFile ./keys/github_toyvo_auth_rsa4096.pub;
     "herdr_mobile_pixel10a_ed25519.pub" =
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILbApZSu6caJno0csqUoyDbVPLssy5xSYug94LZ3JIGW herdr-mobile";
-    "ssh_toyvo_auth_ed25519.pub" =
-      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEBGYGku1g/rV12/PJp4rLKeutPU/tZ5scl3ZA5t9iqG";
-    "yubikey_usba_ed25519_sk.pub" =
-      "sk-ssh-ed25519@openssh.com AAAAGnNrLXNzaC1lZDI1NTE5QG9wZW5zc2guY29tAAAAIMo+j+J7WLG7LqFajWl6hcDTt0YTxLgw67PsaukKCO6gAAAABHNzaDo=";
-    "yubikey_usbc_ed25519_sk.pub" =
-      "sk-ssh-ed25519@openssh.com AAAAGnNrLXNzaC1lZDI1NTE5QG9wZW5zc2guY29tAAAAIIHvhka5cKA2RRK4z1JKcP/ZN0hVNAAetspdJyQ4PExDAAAABHNzaDo=";
   };
 }

@@ -107,7 +107,7 @@ in
         signing = {
           # TODO: when github/forgejo/tangled all support pq signing/auth keys
           # key = config.sops.secrets."git_toyvo_sign_mldsa44_ed25519.pub".path;
-          key = config.sops.secrets."git_toyvo_sign_ed25519.pub".path;
+          key = config.sops.secrets."git_toyvo_sign_rsa4096.pub".path;
           signByDefault = true;
         };
         settings.user = {
@@ -146,7 +146,7 @@ in
             behavior = "own";
             # TODO: when github/forgejo/tangled all support pq signing/auth keys
             # key = config.sops.secrets."git_toyvo_sign_mldsa44_ed25519.pub".path;
-            key = config.sops.secrets."git_toyvo_sign_ed25519.pub".path;
+            key = config.sops.secrets."git_toyvo_sign_rsa4096.pub".path;
           };
         };
       };
@@ -186,10 +186,7 @@ in
           identityConfig = {
             IdentitiesOnly = "yes";
             IdentityFile = [
-              config.sops.secrets.ssh_toyvo_auth_ed25519.path
               config.sops.secrets.ssh_toyvo_auth_mldsa44_ed25519.path
-              config.sops.secrets.yubikey_usbc_ed25519_sk.path
-              config.sops.secrets.yubikey_usba_ed25519_sk.path
             ];
           };
         in
@@ -201,10 +198,8 @@ in
               HostName = "github.com";
               IdentitiesOnly = "yes";
               IdentityFile = [
-                config.sops.secrets.github_toyvo_auth_ed25519.path
+                config.sops.secrets.github_toyvo_auth_rsa4096.path
                 config.sops.secrets.github_toyvo_auth_mldsa44_ed25519.path
-                config.sops.secrets.yubikey_usbc_ed25519_sk.path
-                config.sops.secrets.yubikey_usba_ed25519_sk.path
               ];
             };
             "git.toyvo.dev" = {
@@ -212,7 +207,7 @@ in
               HostName = "git.toyvo.dev";
               IdentitiesOnly = "yes";
               IdentityFile = [
-                config.sops.secrets.github_toyvo_auth_ed25519.path
+                config.sops.secrets.github_toyvo_auth_rsa4096.path
                 config.sops.secrets.github_toyvo_auth_mldsa44_ed25519.path
               ];
             };
@@ -269,22 +264,16 @@ in
     sops = {
       secrets = {
         github_toyvo_pat = { };
-        "git_toyvo_sign_ed25519.pub".mode = "0644";
-        git_toyvo_sign_ed25519.mode = "0600";
-        "github_toyvo_auth_ed25519.pub".mode = "0644";
-        github_toyvo_auth_ed25519.mode = "0600";
-        "ssh_toyvo_auth_ed25519.pub".mode = "0644";
-        ssh_toyvo_auth_ed25519.mode = "0600";
+        "git_toyvo_sign_rsa4096.pub".mode = "0644";
+        git_toyvo_sign_rsa4096.mode = "0600";
+        "github_toyvo_auth_rsa4096.pub".mode = "0644";
+        github_toyvo_auth_rsa4096.mode = "0600";
         "git_toyvo_sign_mldsa44_ed25519.pub".mode = "0644";
         git_toyvo_sign_mldsa44_ed25519.mode = "0600";
         "github_toyvo_auth_mldsa44_ed25519.pub".mode = "0644";
         github_toyvo_auth_mldsa44_ed25519.mode = "0600";
         "ssh_toyvo_auth_mldsa44_ed25519.pub".mode = "0644";
         ssh_toyvo_auth_mldsa44_ed25519.mode = "0600";
-        "yubikey_usba_ed25519_sk.pub".mode = "0644";
-        yubikey_usba_ed25519_sk.mode = "0600";
-        "yubikey_usbc_ed25519_sk.pub".mode = "0644";
-        yubikey_usbc_ed25519_sk.mode = "0600";
         opencode_api_key = { };
         openrouter_api_key = { };
         hf_token = { };
