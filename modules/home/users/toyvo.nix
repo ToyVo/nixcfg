@@ -42,7 +42,7 @@ let
   ];
   awkNormalize = ''{sub(/\r$/,""); sub(/[[:space:]]+$/,"")} NR==1{sub(/^[[:space:]]+/,"")} !found && $0==""{next} {found=1; print}'';
   farmCopyScript = lib.concatMapStringsSep "\n" (name: ''
-    run awk '${awkNormalize}' ${secretPath name (lib.toLower name)} > ${signingKeyDir}/${name}
+    run ${lib.getExe pkgs.gawk} '${awkNormalize}' ${secretPath name (lib.toLower name)} > ${signingKeyDir}/${name}
     run chmod 0400 ${signingKeyDir}/${name}
   '') farmKeys;
 in
@@ -97,9 +97,9 @@ in
           ''
             run mkdir -p ${signingKeyDir}
             ${farmCopyScript}
-            run awk '${awkNormalize}' ${secretPath "GIT_TOYVO_SIGN_RSA4096" "git_toyvo_sign_rsa4096"} > ${signingKeyDir}/git_toyvo_sign_rsa4096
+            run ${lib.getExe pkgs.gawk} '${awkNormalize}' ${secretPath "GIT_TOYVO_SIGN_RSA4096" "git_toyvo_sign_rsa4096"} > ${signingKeyDir}/git_toyvo_sign_rsa4096
             run chmod 0400 ${signingKeyDir}/git_toyvo_sign_rsa4096
-            run awk '${awkNormalize}' ${secretPath "GIT_TOYVO_SIGN_RSA4096_PUB" "git_toyvo_sign_rsa4096.pub"} > ${signingKeyPub}
+            run ${lib.getExe pkgs.gawk} '${awkNormalize}' ${secretPath "GIT_TOYVO_SIGN_RSA4096_PUB" "git_toyvo_sign_rsa4096.pub"} > ${signingKeyPub}
             run chmod 0400 ${signingKeyPub}
           '';
       sessionVariables.EDITOR = "nvim";
