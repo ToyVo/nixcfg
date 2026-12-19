@@ -138,7 +138,7 @@ in
       role = "server";
       traefik.enable = true;
       clusterInit = true;
-      tokenFile = config.sops.secrets."k3s-token".path;
+      tokenFile = config.services.secretspec.secrets.K3S_TOKEN.path;
       extraSANs = [
         "10.1.0.3"
         "nas"
@@ -252,7 +252,8 @@ in
         };
         # File contains just the runner secret; the module loads it via
         # systemd LoadCredential and templates it into the daemon config.
-        secrets.server.connections.default.token_url = config.sops.secrets."forgejo-runner-token-nas".path;
+        secrets.server.connections.default.token_url =
+          config.services.secretspec.secrets.FORGEJO_RUNNER_TOKEN_NAS.path;
         settings.runner.labels = [
           # Jobs run directly on the host so builds share the system nix store.
           "x86_64-linux:host"
@@ -275,7 +276,7 @@ in
     };
     harmonia.cache = {
       enable = true;
-      signKeyPaths = [ config.sops.secrets."cache-priv-key.pem".path ];
+      signKeyPaths = [ config.services.secretspec.secrets.CACHE_PRIV_KEY_PEM.path ];
       settings = {
         # Same endpoint Traefik already routes (cache.toyvo.dev -> nas:5000).
         # Replaces nix-serve, which is uninstallable on this nixpkgs: its
@@ -373,9 +374,7 @@ in
 
   # Set authentik user password from sops secret at activation time
   systemd.services.postgresql.postStart = lib.mkAfter ''
-    ${config.services.postgresql.package}/bin/psql -tAc "ALTER ROLE authentik PASSWORD '$(cat ${
-      config.sops.secrets."authentik-db-password".path
-    })';"
+    ${config.services.postgresql.package}/bin/psql -tAc "ALTER ROLE authentik PASSWORD '$(cat ${config.services.secretspec.secrets.AUTHENTIK_DB_PASSWORD.path})';"
   '';
 
   catppuccin = {
@@ -450,13 +449,13 @@ in
   };
   services.signal-cli = {
     enable = true;
-    environmentFile = config.sops.templates."signal-cli.env".path;
+    environmentFile = config.services.secretspec.templates."signal-cli.env".path;
   };
   services.repo-maintainer = {
     enable = true;
     stateDir = "/mnt/POOL/repo-maintainer";
     forgejoLogDir = "/mnt/POOL/forgejo/data/actions_log";
-    environmentFile = config.sops.templates."repo-maintainer.env".path;
+    environmentFile = config.services.secretspec.templates."repo-maintainer.env".path;
   };
   services.hermes-agent = {
     enable = true;
@@ -503,7 +502,7 @@ in
     # agent.env must also export HERMES_DASHBOARD_OIDC_CLIENT_SECRET (the
     # confidential-client secret from the Authentik provider); env wins over
     # config.yaml and keeps the secret out of the world-readable store.
-    environmentFiles = [ config.sops.templates."agent.env".path ];
+    environmentFiles = [ config.services.secretspec.templates."agent.env".path ];
     environment = {
       API_SERVER_HOST = "0.0.0.0";
       WIKI_PATH = "/mnt/POOL/agent/wiki";
@@ -609,6 +608,8 @@ in
     "d /var/lib/secretspec/pass-session 0700 root root -"
     "d /var/lib/secretspec/home 0700 root root -"
   ];
+  # Order k3s after the secretspec refresh and restart it on token change.
+  services.secretspec.secrets.K3S_TOKEN.units = [ "k3s.service" ];
 
   sops = {
     secrets = {
