@@ -201,11 +201,10 @@ in
   };
   sops.useSystemdActivation = true;
   sops.secrets."k3s-token" = { };
-  # Proton Pass PAT for lazy re-login (see secretspec.service ExecStartPre).
-  # Add the value with `sops secrets.yaml` BEFORE switching to this config.
-  sops.secrets.proton_pass_pat = { };
-  sops.templates."protonpass-pat.env".content =
-    "PROTON_PASS_PERSONAL_ACCESS_TOKEN=${config.sops.placeholder.proton_pass_pat}\n";
+  # NOTE: the Proton Pass PAT is NOT in sops. Like the age key at
+  # /persistent/var/sops/age/keys.txt, it is an imperative per-machine file
+  # at /var/lib/secretspec/proton-pass-pat (0600 root), provisioned by hand
+  # on the host. See the ExecStartPre hook below.
   # Protectli pilot: provision k3s-token from Proton Pass at runtime.
   # sops secret retained as instant rollback (repoint tokenFile above).
   services.secretspec = {
@@ -226,9 +225,6 @@ in
   # storage so it survives reboots (kernel keyring does not), in a persisted
   # dir the sandboxed service may write (ProtectHome hides /root).
   systemd.services.secretspec = {
-    # The PAT template must be rendered before the login hook runs.
-    after = [ "sops-install-secrets.service" ];
-    wants = [ "sops-install-secrets.service" ];
     serviceConfig = {
       Environment = [
         "PROTON_PASS_KEY_PROVIDER=fs"
@@ -249,9 +245,13 @@ in
             exit 0
           fi
           echo "secretspec: pass-cli session missing/expired, re-logging in with PAT" >&2
-          set -a
-          . ${config.sops.templates."protonpass-pat.env".path}
-          set +a
+          pat_file=/var/lib/secretspec/proton-pass-pat
+          if [ ! -f "$pat_file" ]; then
+            echo "secretspec: WARNING $pat_file missing; refresh will fall back to encrypted cache" >&2
+            exit 0
+          fi
+          IFS= read -r PROTON_PASS_PERSONAL_ACCESS_TOKEN < "$pat_file"
+          export PROTON_PASS_PERSONAL_ACCESS_TOKEN
           pass-cli logout --force >/dev/null 2>&1 || true
           pass-cli login || echo "secretspec: WARNING pass-cli login failed; refresh will fall back to encrypted cache" >&2
           exit 0
