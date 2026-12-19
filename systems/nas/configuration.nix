@@ -58,6 +58,7 @@ in
     inputs.nixos-unstable.nixosModules.notDetected
     inputs.nur.modules.nixos.default
     inputs.sops-nix.nixosModules.sops
+    inputs.secretspec.nixosModules.default
   ];
   home-manager = {
     extraSpecialArgs = {
@@ -518,6 +519,95 @@ in
   # Appending a later Environment=PATH=... directive overrides the earlier one in systemd.
   systemd.services.hermes-agent.serviceConfig.Environment = [
     "PATH=/run/current-system/sw/bin:/nix/var/nix/profiles/default/bin:/etc/profiles/per-user/agent/bin:/mnt/POOL/agent/.nix-profile/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+  ];
+
+  # nas pilot: provision system secrets from Proton Pass at runtime.
+  # sops block below retained as instant rollback during the pilot.
+  # Dedicated per-host manifest (only nas keys): the root manifest would
+  # put all ~90 declarations into the plan as required secrets. writeText
+  # keeps the manifest in the toplevel closure — a plain path literal
+  # stringifies to a flake-source store path that is not a dependency of
+  # the plan derivation and disappears after GC (Protectli lesson).
+  services.secretspec = {
+    enable = true;
+    manifest = pkgs.writeText "nas-secretspec.toml" (builtins.readFile ./secretspec.toml);
+    profile = "default";
+    buildFeatures = [
+      "cli"
+      "kubernetes"
+    ];
+    extraPackages = [
+      pkgs.proton-pass-cli
+      pkgs.kubectl
+    ];
+    useSystemdActivation = true;
+    secrets = {
+      AUTHENTIK_BOOTSTRAP_PASSWORD.mode = "0444";
+      AUTHENTIK_DB_PASSWORD = {
+        mode = "0444";
+        owner = "postgres";
+      };
+      AUTHENTIK_LDAP_TOKEN.mode = "0444";
+      AUTHENTIK_SECRET_KEY.mode = "0444";
+      GRAFANA_ADMIN_PASSWORD.mode = "0444";
+      GRAFANA_SECRET_KEY.mode = "0444";
+      PROTONMAIL_BRIDGE_SMTP_PASSWORD.mode = "0444";
+    };
+    templates = {
+      "agent.env" = {
+        owner = "agent";
+        units = [ "hermes-agent.service" ];
+        content = ''
+          API_SERVER_ENABLED=true
+          API_SERVER_KEY=your-secret-key
+          HASS_TOKEN=${config.services.secretspec.secrets.HOMEASSISTANT_API_KEY.placeholder}
+          HASS_URL=https://home-assistant.diekvoss.net
+          HERMES_DASHBOARD_OIDC_CLIENT_SECRET=${config.services.secretspec.secrets.HERMES_DASHBOARD_OIDC_CLIENT_SECRET.placeholder}
+          HERMES_MAX_ITERATIONS=90
+          OPENCODE_GO_API_KEY=${config.services.secretspec.secrets.OPENCODE_API_KEY.placeholder}
+          OPENROUTER_API_KEY=${config.services.secretspec.secrets.OPENROUTER_API_KEY.placeholder}
+          SIGNAL_ACCOUNT=+${config.services.secretspec.secrets.SIGNAL_ACCOUNT.placeholder}
+          SIGNAL_ALLOWED_USERS=+${config.services.secretspec.secrets.SIGNAL_ALLOWED_USERS.placeholder}
+          SIGNAL_HTTP_URL=http://127.0.0.1:8181
+        '';
+      };
+      "repo-maintainer.env" = {
+        units = [ "repo-maintainer.service" ];
+        content = ''
+          FORGEJO_TOKEN=${config.services.secretspec.secrets.REPO_MAINTAINER_FORGEJO_TOKEN.placeholder}
+          OPENCODE_GO_API_KEY=${config.services.secretspec.secrets.OPENCODE_API_KEY.placeholder}
+        '';
+      };
+      "signal-cli.env" = {
+        owner = "signal-cli";
+        units = [ "signal-cli.service" ];
+        content = ''
+          SIGNAL_ACCOUNT=+${config.services.secretspec.secrets.SIGNAL_ACCOUNT.placeholder}
+        '';
+      };
+    };
+  };
+  # pass-cli (protonpass provider) keeps its session as root: filesystem key
+  # storage so it survives reboots (kernel keyring does not), in a persisted
+  # dir the sandboxed service may write (ProtectHome hides /root). The PAT
+  # itself is an imperative per-machine file (see secretspec-login.nix).
+  systemd.services.secretspec = {
+    serviceConfig = {
+      Environment = [
+        "PROTON_PASS_KEY_PROVIDER=fs"
+        "PROTON_PASS_SESSION_DIR=/var/lib/secretspec/pass-session"
+        "HOME=/var/lib/secretspec/home"
+      ];
+      ReadWritePaths = [
+        "/var/lib/secretspec/pass-session"
+        "/var/lib/secretspec/home"
+      ];
+      ExecStartPre = toString (import ./secretspec-login.nix { inherit pkgs; });
+    };
+  };
+  systemd.tmpfiles.rules = [
+    "d /var/lib/secretspec/pass-session 0700 root root -"
+    "d /var/lib/secretspec/home 0700 root root -"
   ];
 
   sops = {
