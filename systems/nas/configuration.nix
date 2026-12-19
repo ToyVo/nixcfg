@@ -566,15 +566,15 @@ in
           HERMES_MAX_ITERATIONS=90
           OPENCODE_GO_API_KEY=${config.services.secretspec.secrets.OPENCODE_API_KEY.placeholder}
           OPENROUTER_API_KEY=${config.services.secretspec.secrets.OPENROUTER_API_KEY.placeholder}
-          SIGNAL_ACCOUNT=+${config.services.secretspec.secrets.SIGNAL_ACCOUNT.placeholder}
-          SIGNAL_ALLOWED_USERS=+${config.services.secretspec.secrets.SIGNAL_ALLOWED_USERS.placeholder}
+          SIGNAL_ACCOUNT=${config.services.secretspec.secrets.SIGNAL_ACCOUNT.placeholder}
+          SIGNAL_ALLOWED_USERS=${config.services.secretspec.secrets.SIGNAL_ALLOWED_USERS.placeholder}
           SIGNAL_HTTP_URL=http://127.0.0.1:8181
         '';
       };
       "repo-maintainer.env" = {
         units = [ "repo-maintainer.service" ];
         content = ''
-          FORGEJO_TOKEN=${config.services.secretspec.secrets.FORGEJO_TOYVO_TOKEN.placeholder}
+          FORGEJO_TOKEN=${config.services.secretspec.secrets.REPO_MAINTAINER_FORGEJO_TOKEN.placeholder}
           OPENCODE_GO_API_KEY=${config.services.secretspec.secrets.OPENCODE_API_KEY.placeholder}
         '';
       };
@@ -582,7 +582,7 @@ in
         owner = "signal-cli";
         units = [ "signal-cli.service" ];
         content = ''
-          SIGNAL_ACCOUNT=+${config.services.secretspec.secrets.SIGNAL_ACCOUNT.placeholder}
+          SIGNAL_ACCOUNT=${config.services.secretspec.secrets.SIGNAL_ACCOUNT.placeholder}
         '';
       };
     };
