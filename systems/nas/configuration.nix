@@ -50,6 +50,7 @@ in
     ../../modules/nixos/syncthing.nix
     ../../modules/nixos/tmpfiles.nix
     ./samba.nix
+    ./k8s-sync.nix
     inputs.hermes-agent.nixosModules.default
     inputs.catppuccin.nixosModules.catppuccin
     inputs.disko.nixosModules.disko
