@@ -43,7 +43,6 @@ in
     ../gui.nix
     ../shells.nix
     ../session.nix
-    ../sops.nix
     ../programs/git.nix
     ../programs/herdr.nix
     ../programs/jujutsu.nix
@@ -71,7 +70,6 @@ in
           (pkgs.callPackage ../../../pkgs/infinity-agent-cli { }).infinity-agent-cli
           proton-pass-cli
           ripgrep
-          sops
         ]
         ++ lib.optionals (!(config.services ? secretspec && config.services.secretspec.enable)) [
           pkgs.secretspec

@@ -19,7 +19,6 @@
     inputs.nixos-avf.nixosModules.avf
     inputs.nixos-unstable.nixosModules.notDetected
     inputs.nur.modules.nixos.default
-    inputs.sops-nix.nixosModules.sops
     inputs.secretspec.nixosModules.default
   ];
   home-manager = {

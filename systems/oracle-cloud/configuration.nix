@@ -32,7 +32,6 @@
     inputs.nix-index-database.nixosModules.nix-index
     inputs.nixos-unstable.nixosModules.notDetected
     inputs.nur.modules.nixos.default
-    inputs.sops-nix.nixosModules.sops
     inputs.secretspec.nixosModules.default
   ];
   catppuccin = {
@@ -165,7 +164,6 @@
   };
   # NetBird cloud (replaces manual WireGuard).
   nixcfg.netbird.enable = true;
-  sops.secrets.cloudflare_w_dns_r_zone_token = { };
   # Provision secrets from Proton Pass at runtime (Protectli/nas pattern).
   # sops retained as instant rollback during the pilot. NOTE: the Proton
   # Pass PAT is NOT in sops — imperative per-machine file at
