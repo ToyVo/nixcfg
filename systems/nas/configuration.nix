@@ -90,7 +90,14 @@ in
     # excluded from using it as a substituter (nixcfg.nix.excludeOwnCache),
     # but trusted users and CI can still pick it up from this flake's public
     # nixConfig, and the WAN path back in (hairpin) is broken.
-    hosts."${homelab.router.ip}" = [ "cache.toyvo.dev" ];
+    hosts."${homelab.router.ip}" = [
+      "cache.toyvo.dev"
+      # spindle.toyvo.dev: the knot (hickory resolver, DNSSEC-validating)
+      # rejects Technitium's unsigned split-horizon answer for this name
+      # and can never reach the spindle (outbox retries forever). Hosts
+      # lookup bypasses DNS validation; curl/dig never noticed.
+      "spindle.toyvo.dev"
+    ];
     firewall = {
       allowedTCPPorts = [
         80
