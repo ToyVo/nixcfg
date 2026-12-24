@@ -273,6 +273,9 @@ in
   systemd.services.knot-rs.serviceConfig.BindReadOnlyPaths = [
     "/etc/knot/resolv.conf:/etc/resolv.conf"
   ];
+  # TEMPORARY debug for knot->spindle DID resolution failures
+  # (revert once diagnosed; remove this override).
+  systemd.services.knot-rs.environment.RUST_LOG = "debug";
   services = {
     cockpit = {
       enable = true;
