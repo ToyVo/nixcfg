@@ -285,7 +285,14 @@ in
       pipelines.nixCache.readUrls = [
         "https://cache.nixos.org"
         "https://cache.toyvo.dev"
-      ]; # read-only: no uploadUrl (upstream: uploads are trusted by later runs)
+      ];
+      # Guest builds upload back into the host store (the live cache
+      # import path), restoring the Forgejo host-runner's store sharing
+      # for substitution by later runs + harmonia. Upstream's stated
+      # precondition is a trusted-only spindle: admission is closed
+      # above (owner + allowlist). sharePrivateBuilds stays false, so
+      # private repos' builds are not uploaded to the shared cache.
+      pipelines.nixCache.uploadUrl = "local";
     };
     harmonia.cache = {
       enable = true;
