@@ -23,7 +23,7 @@
 
 ## Review Focus
 
-- **Vault seeding order:** if `TANGLED_KNOT_MASTER_KEY` / `TANGLED_SPINDLE_KEY_PEM` are missing from Proton Pass when secretspec activation first runs on the nas, activation aborts and `/run/secrets` breaks host-wide (the 2026-12-10 forgejo-runner incident). Keys must be generated, backed up off-host, and seeded *before* the first nas switch that references them (Task 6 runs before deploy, even though it's written last).
+- **Vault seeding order:** if `TANGLED_KNOT_MASTER_KEY` / `TANGLED_SPINDLE_KEY_PEM` are missing from Proton Pass when secretspec activation first runs on the nas, activation aborts and `/run/secrets` breaks host-wide (the 2026-12-10 forgejo-runner incident). Keys must be generated, backed up off-host, and seeded _before_ the first nas switch that references them (Task 6 runs before deploy, even though it's written last).
 - **Knot loopback bind:** the module defaults `listen_addr` to `127.0.0.1:5555`; the Traefik edge dials `nas:5555` from the router, so a missed override = permanent 502 with a healthy-looking local knot. Task 3 pins `0.0.0.0:5555` and verifies the rendered config.
 - **Public DNS gaps:** LAN Technitium records alone make everything work at home while relays/appview silently can't crawl `did:web:knot.toyvo.dev`. Both dyndns names (Task 4) and the AAAA/HTTPS LAN triplets are load-bearing.
 - **Lost keys:** knot master key loss = all sealed repo keys unreadable, forever; spindle key loss = DID document key changes, trust resets. Off-host backup is a rollout step, not an afterthought (Task 6, tracked in `todos.md`).
@@ -44,11 +44,14 @@
 ### Task 1: Pin the tangled flake input
 
 **Files:**
+
 - Modify: `.tack/pins.toml`
 - Modify: `.tack/pins.lock.json` (regenerated)
 
 **Interfaces:**
+
 - Consumes: nothing.
+
 - Produces: `inputs.tangled` with `nixosModules.knot-rs`, `nixosModules.spindle`, `packages.x86_64-linux.spindle-nixos-image` — used by Tasks 3–4 via `specialArgs.inputs` already passed in `systems/nas/system.nix`.
 
 - [ ] **Step 1: Add the pin**
@@ -84,11 +87,14 @@ Expected: evaluation succeeds and `knot-rs`/`spindle` appear among the tangled m
 ### Task 2: Register the two secretspec keys
 
 **Files:**
+
 - Modify: `secretspec.toml` (root canonical registry)
 - Modify: `systems/nas/secretspec.toml` (nas manifest)
 
 **Interfaces:**
+
 - Consumes: nothing.
+
 - Produces: secret names `TANGLED_KNOT_MASTER_KEY` (bare base64 master key) and `TANGLED_SPINDLE_KEY_PEM` (EC P-256 PEM) — consumed by Task 3's nas config and seeded in Task 6.
 
 - [ ] **Step 1: Add to root `secretspec.toml`**
@@ -124,10 +130,13 @@ Expected: exactly two hits per file (definition in each), matching the neighbour
 ### Task 3: Knot + spindle services on the nas
 
 **Files:**
+
 - Modify: `systems/nas/configuration.nix`
 
 **Interfaces:**
+
 - Consumes: `inputs.tangled` (Task 1); secret names `TANGLED_KNOT_MASTER_KEY`, `TANGLED_SPINDLE_KEY_PEM` (Task 2).
+
 - Produces: `services.tangled.knot-rs` / `services.tangled.spindle` enabled with the spec's settings; secretspec template `knot.env`; firewall 6555; spindle image symlink. Tasks 4–5 build on the rendered config.
 
 - [ ] **Step 1: Import the tangled modules**
@@ -233,11 +242,14 @@ Expected: toplevel builds (this also runs the knot module's build-time `knot-ser
 ### Task 4: homelab registry + router DNS/firewall/SSH relay
 
 **Files:**
+
 - Modify: `homelab.nix` (`nas.services`)
 - Modify: `systems/router/configuration.nix`
 
 **Interfaces:**
+
 - Consumes: ports 5555/6555 + service names from Task 3; public domain `toyvo.dev`.
+
 - Produces: Traefik routes `knot.toyvo.dev`/`spindle.toyvo.dev` (via `k3s-edge`), homepage entries, LAN + public DNS, `knot-ssh-relay` unit. Task 5 verifies the generated manifests.
 
 - [ ] **Step 1: Register both services in `nas.services`** (beside `forgejo`)
@@ -298,10 +310,13 @@ nix eval --json .#nixosConfigurations.nas.config.services.k3s-manifests 2>/dev/n
 ### Task 5: Full-repo validation
 
 **Files:**
+
 - Modify: any file `nix fmt` reformats.
 
 **Interfaces:**
+
 - Consumes: Tasks 1–4.
+
 - Produces: green light for Task 6's manual rollout (which must precede the first switch).
 
 - [ ] **Step 1: Format and evaluate**
@@ -329,10 +344,13 @@ Expected: diff confined to `.tack/*`, `secretspec.toml`, `systems/nas/*`, `homel
 ### Task 6: Manual rollout — keys, vault, deploy, smoke tests (recorded in `todos.md`)
 
 **Files:**
+
 - Modify: `todos.md` (add the rollout checklist + follow-ups below; check items off as the user completes them)
 
 **Interfaces:**
+
 - Consumes: Tasks 1–5 merged; secretspec PAT login env on the nas (per `AGENTS.md`: root PAT at `/var/lib/secretspec/proton-pass-pat`, fs session env).
+
 - Produces: live `knot.toyvo.dev` + `spindle.toyvo.dev`, verified end-to-end. **Ordering is a hard constraint: Steps 1–3 before any nas switch.**
 
 - [ ] **Step 1: Record the rollout in `todos.md`**
@@ -382,10 +400,10 @@ dig +short knot.toyvo.dev @1.1.1.1    # public record = WAN IP (dyndns landed)
 - [ ] **Step 6: App-level smoke tests** (user, in browser/CLI)
 
 1. tangled.org → Settings → Knots → add `knot.toyvo.dev`.
-2. Create scratch repo; confirm SHA-256 (`git clone` then check object format / repo page).
-3. Push over HTTPS and over `ssh://git@knot.toyvo.dev:2223/<did>/<repo>` (from LAN and, ideally, off-LAN).
-4. Repo Settings → Pipelines → select `spindle.toyvo.dev`; push a trivial `.tangled/workflows/` workflow (e.g. `echo hello` in the `nixos` microVM image); confirm a green run.
-5. Check homepage shows both entries; check `git.toyvo.dev` still answers (Forgejo untouched).
+1. Create scratch repo; confirm SHA-256 (`git clone` then check object format / repo page).
+1. Push over HTTPS and over `ssh://git@knot.toyvo.dev:2223/<did>/<repo>` (from LAN and, ideally, off-LAN).
+1. Repo Settings → Pipelines → select `spindle.toyvo.dev`; push a trivial `.tangled/workflows/` workflow (e.g. `echo hello` in the `nixos` microVM image); confirm a green run.
+1. Check homepage shows both entries; check `git.toyvo.dev` still answers (Forgejo untouched).
 
 Expected: all green; check off the `todos.md` items as they pass, leaving only the follow-ups open.
 

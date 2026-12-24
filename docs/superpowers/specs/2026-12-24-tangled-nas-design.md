@@ -35,7 +35,7 @@ project ("Tangled primary later"); this change only stands the services up.
 
 ## Constraints
 
-- The knot's hostname *is* its identity (`did:web:<hostname>`) and the spindle's
+- The knot's hostname _is_ its identity (`did:web:<hostname>`) and the spindle's
   likewise — names must be permanent public `toyvo.dev` subdomains, not
   `diekvoss.net` (LAN-only; tangled.org/relays must crawl them).
 - `AGENTS.md` public-exposure rules apply: `toyvo.dev` is internet-facing, so
@@ -66,7 +66,7 @@ spindle gets real KVM for its microVM engine. Cost: one more flake input, and
 the spindle microVM image is a large store path.
 
 **B. k3s manifests.** Knot has an OCI image (`atcr.io/tangled.org/knot`), but
-the spindle has *no* container image (upstream: build with Nix) and wants KVM
+the spindle has _no_ container image (upstream: build with Nix) and wants KVM
 for microVMs — miserable in a pod. Splits the pair across mechanisms, against
 the Forgejo-is-native-on-POOL precedent. Rejected.
 
@@ -121,8 +121,7 @@ plus self-maintained compose outside the flake. Rejected.
   disk-dir options allow it cleanly (builder's call; module defaults in
   `/var/lib/spindle` are acceptable — note the nas root is not the POOL, so POOL
   is preferred for backup parity with Forgejo).
-- Nix cache: read-only, `pipelines.nixCache.readUrls =
-  [ "https://cache.nixos.org" "https://cache.toyvo.dev" ]`, **no upload URL**
+- Nix cache: read-only, `pipelines.nixCache.readUrls = [ "https://cache.nixos.org" "https://cache.toyvo.dev" ]`, **no upload URL**
   (upstream: an upload URL is trusted by every later workflow; admission is
   closed today, but don't wire the footgun in).
 - Admission closed (default): only toyvo's repos run until
@@ -167,16 +166,15 @@ plus self-maintained compose outside the flake. Rejected.
 ### Manual rollout steps (after the switch; tracked in `todos.md`)
 
 1. Generate both keys on the nas; back copies up off-host (password manager /
-  second machine) *before* seeding — the knot master key especially.
-2. Seed vault items programmatically: `secretspec set TANGLED_KNOT_MASTER_KEY
-   -p protonpass --from-file …` (and likewise the spindle PEM), per host
+   second machine) _before_ seeding — the knot master key especially.
+1. Seed vault items programmatically: `secretspec set TANGLED_KNOT_MASTER_KEY -p protonpass --from-file …` (and likewise the spindle PEM), per host
    login-hook env. Never paste PEM/base64 through chat/clipboard (whitespace
    mangling rule in `AGENTS.md`).
-3. `deploy .#nas` (or rebuild switch), then router switch for DNS/dyndns/relay.
-4. Verify: `curl https://knot.toyvo.dev/xrpc/_health`,
+1. `deploy .#nas` (or rebuild switch), then router switch for DNS/dyndns/relay.
+1. Verify: `curl https://knot.toyvo.dev/xrpc/_health`,
    `curl https://spindle.toyvo.dev/_health`,
    `knot-server doctor` (relay crawl), requestCrawl if a relay lags.
-5. In tangled.org: Settings → Knots → add `knot.toyvo.dev`; create a scratch
+1. In tangled.org: Settings → Knots → add `knot.toyvo.dev`; create a scratch
    repo, confirm SHA-256, push over SSH `:2223` and HTTPS; repo Settings →
    Pipelines → select `spindle.toyvo.dev`, push a trivial `.tangled/workflows/`
    workflow and watch it run in a microVM.
