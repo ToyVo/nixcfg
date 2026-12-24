@@ -229,6 +229,19 @@ in
   # which conflicts with podman dockerCompat above. We run spindle's microVM
   # engine (no docker needed); podman's compat socket remains for anything else.
   virtualisation.docker.enable = lib.mkForce false;
+  # The knot's validating resolver (hickory) rejects Technitium's
+  # negative-trust-anchor answers for toyvo.dev (EDE 33 in dig output),
+  # so it could never resolve spindle.toyvo.dev (outbox retries since
+  # 2026-12-24 08:21; /etc/hosts pin did not help — hickory ignores it).
+  # Give the knot unit a public resolver via bind-mounted resolv.conf;
+  # LAN DNS for everything else is unchanged.
+  environment.etc."knot/resolv.conf".text = ''
+    nameserver 1.1.1.1
+    nameserver 8.8.8.8
+  '';
+  systemd.services.knot-rs.serviceConfig.BindReadOnlyPaths = [
+    "/etc/knot/resolv.conf:/etc/resolv.conf"
+  ];
   services = {
     cockpit = {
       enable = true;
