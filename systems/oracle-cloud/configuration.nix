@@ -114,12 +114,28 @@
         # Proxy to the terraria container's TShock REST API
         extraConfig = "reverse_proxy http://10.200.1.6:7878";
       };
+      # spindle.toyvo.dev: public DNS-only A record -> this host (its IP
+      # is the static VPS address); proxy back to the nas spindle over
+      # NetBird. DNS-only (unproxied) on purpose: Cloudflare synthesizes
+      # AAAA answers for proxied records, unreachable from the nas
+      # (no public IPv6), which broke the knot's DID resolution.
+      virtualHosts."spindle.toyvo.dev" = {
+        useACMEHost = "spindle.toyvo.dev";
+        extraConfig = "reverse_proxy http://100.89.162.33:6555";
+      };
     };
   };
   security = {
     acme = {
       acceptTerms = true;
       certs."cloud.toyvo.dev" = {
+        email = "collin@diekvoss.com";
+        dnsProvider = "cloudflare";
+        credentialFiles = {
+          "CF_DNS_API_TOKEN_FILE" = config.services.secretspec.secrets.CLOUDFLARE_W_DNS_R_ZONE_TOKEN.path;
+        };
+      };
+      certs."spindle.toyvo.dev" = {
         email = "collin@diekvoss.com";
         dnsProvider = "cloudflare";
         credentialFiles = {
