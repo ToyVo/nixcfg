@@ -255,7 +255,6 @@ in
               IdentitiesOnly = "yes";
               Port = "22";
               IdentityFile = [
-                "${signingKeyDir}/github_toyvo_auth_rsa4096"
                 "${signingKeyDir}/github_toyvo_auth_mldsa44_ed25519"
               ];
             };

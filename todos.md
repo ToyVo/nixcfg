@@ -28,6 +28,20 @@
 
 - [ ] Sync rotated secrets to k8s (`kubectl create secret` / secretspec from Mac — pass provider is dead on headless hosts) and redeploy affected hosts (`deploy .#nas`, router, cluster secrets) so old values die everywhere.
 
+## HM secretspec boot race sweep (2026-12-24)
+
+- [ ] Apply the Protectli fix (`systems/Protectli/home.nix` +
+  `configuration.nix` preservation) to the other hosts with the duplicated
+  `secretspec-protonpass-login` HM hook (`systems/*/secretspec-hm.nix`,
+  `systems/nas/home.nix`, `systems/router/home.nix`, framework, Macs):
+  fs key provider + explicit session dir, PAT-login retry loop for the
+  boot-time DNS race, and preservation of `.local/state/secretspec`,
+  `.local/state/secretspec-keys`, `.local/share/proton-pass-cli` on
+  tmpfs-root hosts. On Protectli the race broke git/jj signing
+  (`git_toyvo_sign_rsa4096.pub: No such file or directory`) after the
+  2026-12-24 reboot. Desktop/Mac hosts with a real login keyring may
+  not need the fs provider — judge per host.
+
 ## framework: Qwen4-35B-A3B for pi at ~500k ctx (2026-12-14)
 
 - [x] `ttm.pages_limit`/`page_pool_size` raised 5242880 -> 6815744 (20 -> 26GiB GPU-addressable) in `systems/framework/configuration.nix`. Not deployed yet (`nixos-rebuild switch --flake .#framework` on the box; reboot needed for kernel params).
