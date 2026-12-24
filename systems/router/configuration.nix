@@ -582,7 +582,14 @@ in
         "knot.toyvo.dev"
         "spindle.toyvo.dev"
       ];
-      proxied = true;
+      # proxied=false: Cloudflare now always synthesizes AAAA answers
+      # for proxied records (IPv6 Compatibility can no longer be
+      # disabled), and this network has no public IPv6 — the knot's
+      # resolver picks the unreachable AAAA and spindle DID resolution
+      # fails forever. DNS-only records answer A only; LAN overrides
+      # and Traefik routing are unaffected. Tradeoff: origin WAN IP
+      # visible in public DNS for these names.
+      proxied = false;
       apiTokenFile = config.services.secretspec.secrets.CLOUDFLARE_W_DNS_R_ZONE_TOKEN.path;
     };
   };
