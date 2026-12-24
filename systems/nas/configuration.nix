@@ -236,9 +236,28 @@ in
   # Give the knot unit a public resolver via bind-mounted resolv.conf;
   # LAN DNS for everything else is unchanged.
   environment.etc."knot/resolv.conf".text = ''
-    nameserver 1.1.1.1
-    nameserver 8.8.8.8
+    nameserver 127.0.0.1
   '';
+  # Loopback dnsmasq for the knot unit only: forwards to public
+  # resolvers but strips AAAA answers. Cloudflare synthesizes AAAA
+  # for proxied records and this network has no public IPv6, so the
+  # knot's resolver kept choosing the unreachable AAAA for
+  # spindle.toyvo.dev. A-only answers validate (zone is DNSSEC-signed)
+  # and dial the CF edge over IPv4. Loopback-only; LAN DNS unaffected.
+  services.dnsmasq = {
+    enable = true;
+    settings = {
+      port = 53;
+      "bind-interfaces" = true;
+      "listen-address" = "127.0.0.1";
+      server = [
+        "1.1.1.1"
+        "8.8.8.8"
+      ];
+      "cache-size" = 512;
+      "filter-AAAA" = true;
+    };
+  };
   systemd.services.knot-rs.serviceConfig.BindReadOnlyPaths = [
     "/etc/knot/resolv.conf:/etc/resolv.conf"
   ];
