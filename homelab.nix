@@ -117,7 +117,7 @@
         # no icon: selfh.st has no tangled/spindle glyph
       };
       cockpit = {
-        port = 9091;
+        port = 9092;
         selfSigned = true;
         displayName = "Cockpit";
         description = "Server Management";

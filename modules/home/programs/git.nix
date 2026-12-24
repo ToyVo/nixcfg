@@ -36,6 +36,7 @@ in
           init.defaultBranch = "main";
           url."git@github.com:".pushInsteadOf = "https://github.com/";
           url."forgejo@git.toyvo.dev:".pushInsteadOf = "https://git.toyvo.dev/";
+          url."toyvo.dev@knot.toyvo.dev:".pushInsteadOf = "https://tangled.org/";
           alias = {
             a = "add";
             aa = "add -A";
