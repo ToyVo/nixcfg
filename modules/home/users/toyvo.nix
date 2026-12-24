@@ -253,16 +253,7 @@ in
               User = "toyvo.dev";
               HostName = "knot.toyvo.dev";
               IdentitiesOnly = "yes";
-              Port = "2223";
-              IdentityFile = [
-                "${signingKeyDir}/github_toyvo_auth_rsa4096"
-                "${signingKeyDir}/github_toyvo_auth_mldsa44_ed25519"
-              ];
-            };
-            "git.toyvo.dev" = {
-              User = "forgejo";
-              HostName = "git.toyvo.dev";
-              IdentitiesOnly = "yes";
+              Port = "22";
               IdentityFile = [
                 "${signingKeyDir}/github_toyvo_auth_rsa4096"
                 "${signingKeyDir}/github_toyvo_auth_mldsa44_ed25519"
@@ -279,6 +270,8 @@ in
             "nas" = identityConfig // {
               User = "toyvo";
               HostName = "nas.internal";
+              # nas sshd moved to 2222 when the knot took port 22 (2026-12-24)
+              Port = "2222";
             };
             "framework" = identityConfig // {
               User = "toyvo";

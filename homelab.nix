@@ -84,17 +84,6 @@
         category = "Nas";
         displayName = "Discord Bot UI";
       };
-      forgejo = {
-        port = 3000;
-        subdomain = "git";
-        domain = "toyvo.dev";
-        # git clients need direct access; forgejo handles its own auth
-        forwardAuthGate = false;
-        displayName = "Forgejo";
-        description = "Git Hosting";
-        category = "Nas";
-        icon = "sh-forgejo";
-      };
       knot = {
         port = 5555;
         subdomain = "knot";

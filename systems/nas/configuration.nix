@@ -98,7 +98,6 @@ in
         443
         5432
         8080
-        3000 # forgejo
         6555 # tangled spindle (spindle.toyvo.dev via Traefik)
         8642 # hermes-agent API
         9119 # hermes-dashboard
@@ -235,60 +234,10 @@ in
         cockpit-files
       ];
     };
-    forgejo = {
-      enable = true;
-      stateDir = "/mnt/POOL/forgejo";
-      database.type = "postgres";
-      settings = {
-        server = {
-          DOMAIN = "git.toyvo.dev";
-          ROOT_URL = "https://git.toyvo.dev/";
-          HTTP_PORT = homelab.${hostName}.services.forgejo.port;
-        };
-        # accounts are created by the admin via CLI, or log in via OAuth
-        service.DISABLE_REGISTRATION = true;
-        # global actions switch (already the forgejo default); each repo also
-        # needs its Actions unit enabled: Repo Settings -> Actions
-        actions.ENABLED = true;
-      };
-    };
-    forgejo-runner = {
-      instances.nas = {
-        enable = true;
-        settings.server.connections.default = {
-          url = "https://git.toyvo.dev";
-          # UUID of the runner created in the Forgejo UI (Site Administration
-          # -> Actions -> Runners). Upstream offers no secrets-based uuid
-          # option yet, so this lives in the world-readable store per
-          # upstream's own migration; the token stays in sops.
-          uuid = "7f299dbe-cc26-4902-9b6f-e4fb323875a6";
-        };
-        # File contains just the runner secret; the module loads it via
-        # systemd LoadCredential and templates it into the daemon config.
-        secrets.server.connections.default.token_url =
-          config.services.secretspec.secrets.FORGEJO_RUNNER_TOKEN_NAS.path;
-        settings.runner.labels = [
-          # Jobs run directly on the host so builds share the system nix store.
-          "x86_64-linux:host"
-        ];
-        hostPackages = with pkgs; [
-          bash
-          cachix
-          config.nix.package
-          coreutils
-          curl
-          gawk
-          git
-          gnugrep
-          gnused
-          jq
-          nodejs
-          wget
-        ];
-      };
-    };
-    # Tangled knot (git storage for did:plc:fc23twplb6c5tpvq72eokesv),
-    # alongside Forgejo for now; SSH stays on 2222 (nas sshd owns 22).
+    # Forgejo + forgejo-runner removed 2026-12-24 (Tangled is primary;
+    # state remains untouched at /mnt/POOL/forgejo for archive/rollback).
+    # Tangled knot (git storage for did:plc:fc23twplb6c5tpvq72eokesv):
+    # owns SSH port 22 now — nas sshd moved to 2222 (services.openssh.ports).
     tangled.knot-rs = {
       enable = true;
       stateDir = "/mnt/POOL/tangled/knot";
@@ -299,6 +248,8 @@ in
           admins = [ "did:plc:fc23twplb6c5tpvq72eokesv" ];
           # Module default is 127.0.0.1:5555; the Traefik edge dials nas:5555.
           listen_addr = "0.0.0.0:5555";
+          # Port 22 so Tangled's portless clone URLs work; sshd moved to 2222.
+          ssh_listen_addr = "[::]:22";
         };
         atproto.plc_directory = "https://plc.directory";
         contact.email = "toyvo@toyvo.dev";
@@ -350,6 +301,8 @@ in
     };
     openssh = {
       enable = true;
+      # 2222: the tangled knot owns port 22 (git-over-SSH) since Forgejo dropped.
+      ports = [ 2222 ];
       settings.PasswordAuthentication = false;
     };
     postgresql = {
@@ -408,25 +361,6 @@ in
       };
     };
   };
-
-  # Don't restart the runner on every nixos-rebuild switch: that SIGTERMs
-  # running CI jobs with "ctx: context canceled, exec: RUN signal:
-  # terminated". Restart it manually after changing its config. (This
-  # doesn't cover the autoUpgrade reboot itself — the workflow schedule is
-  # kept outside the 01:00-05:00 reboot window for that.)
-  systemd.services.forgejo-runner-nas.restartIfChanged = false;
-
-  # Cap runner memory so a future blowup fails the job instead of letting
-  # the kernel OOM-kill the whole unit and starve postgres/forgejo (seen
-  # 2026-10-25: 18 GB mem + 12 GB swap peak). Headroom above the ~19 GB
-  # single-evaluation peak on a 31 GB + 15 GB-zram box.
-  systemd.services.forgejo-runner-nas.serviceConfig.MemoryHigh = "26G";
-  systemd.services.forgejo-runner-nas.serviceConfig.MemoryMax = "28G";
-
-  # The new forgejo-runner module manages the .runner credentials file
-  # itself from settings+secrets (DynamicUser, no registration step), so the
-  # old ExecStartPre renderer is gone. If the runner is ever recreated in the
-  # Forgejo UI, update the uuid above and the forgejo-runner-token-nas secret.
 
   # Set authentik user password from sops secret at activation time
   systemd.services.postgresql.postStart = lib.mkAfter ''
@@ -507,8 +441,10 @@ in
     enable = true;
     environmentFile = config.services.secretspec.templates."signal-cli.env".path;
   };
+  # Disabled 2026-12-24: it polls the Forgejo API, which no longer exists.
+  # Rebuild against Tangled (or retire) as follow-up; state left untouched.
   services.repo-maintainer = {
-    enable = true;
+    enable = false;
     stateDir = "/mnt/POOL/repo-maintainer";
     forgejoLogDir = "/mnt/POOL/forgejo/data/actions_log";
     environmentFile = config.services.secretspec.templates."repo-maintainer.env".path;
