@@ -119,13 +119,10 @@ let
         value = "10.1.0.1";
         zone = "toyvo.dev";
       }
-      {
-        name = "spindle";
-        ttl = "300";
-        type = "A";
-        value = "10.1.0.1";
-        zone = "toyvo.dev";
-      }
+      # NOTE: no LAN override for spindle.toyvo.dev (removed 2026-12-24):
+      # the knot's validating resolver (hickory) rejects Technitium's
+      # unsigned synthesized answers, so its outbox could never reach
+      # the spindle. LAN clients hairpin via the public records instead.
       {
         name = "knot";
         ttl = "300";
@@ -134,23 +131,7 @@ let
         zone = "toyvo.dev";
       }
       {
-        name = "spindle";
-        ttl = "300";
-        type = "AAAA";
-        value = "${ipv6NetworkPrefix}::1";
-        zone = "toyvo.dev";
-      }
-      {
         name = "knot";
-        ttl = "300";
-        type = "HTTPS";
-        zone = "toyvo.dev";
-        svcPriority = "1";
-        svcTargetName = ".";
-        svcParams = "alpn|h2";
-      }
-      {
-        name = "spindle";
         ttl = "300";
         type = "HTTPS";
         zone = "toyvo.dev";
