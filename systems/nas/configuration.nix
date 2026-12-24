@@ -256,8 +256,17 @@ in
       ];
       "cache-size" = 512;
       "filter-AAAA" = true;
+      # Without no-resolv, dnsmasq also queries the system resolv.conf
+      # servers (Technitium) via resolv-file and happily returns
+      # synthesized LAN answers — defeating the filter's purpose.
+      "no-resolv" = true;
     };
   };
+  # Restart the knot when its bind-mounted resolv.conf changes
+  # (the module only triggers on config.toml).
+  systemd.services.knot-rs.restartTriggers = [
+    config.environment.etc."knot/resolv.conf".source
+  ];
   systemd.services.knot-rs.serviceConfig.BindReadOnlyPaths = [
     "/etc/knot/resolv.conf:/etc/resolv.conf"
   ];
