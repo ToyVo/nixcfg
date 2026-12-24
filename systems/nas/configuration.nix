@@ -267,6 +267,12 @@ in
       server = {
         hostname = "spindle.toyvo.dev";
         owner = "did:plc:fc23twplb6c5tpvq72eokesv";
+        # Dev mode allows private-network addresses: from the nas,
+        # knot.toyvo.dev resolves to router ULA/LAN IPs, which the SSRF
+        # guard otherwise refuses ("fc00::/7 is blocked" on every repo
+        # manifest fetch -> RepoNotFound in the UI). Admission is closed
+        # (owner-only), bounding the tradeoff to our own knots/workflows.
+        dev = true;
         # Keep the state that matters (db/secrets, checkouts, hydrant) on the POOL;
         # artifact disk.dir stays at the module default /var/log/spindle.
         dbPath = "/mnt/POOL/tangled/spindle/spindle.db";
