@@ -260,6 +260,9 @@ in
       # servers (Technitium) via resolv-file and happily returns
       # synthesized LAN answers — defeating the filter's purpose.
       "no-resolv" = true;
+      # dnsmasq also serves /etc/hosts by default — the spindle/cache
+      # pins there would shadow upstream answers with LAN IPs.
+      "no-hosts" = true;
     };
   };
   # Restart the knot when its bind-mounted resolv.conf changes
