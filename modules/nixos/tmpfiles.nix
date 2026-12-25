@@ -60,8 +60,11 @@ in
       # Access ACLs on the directories themselves + default ACLs for inheritance.
       # IMPORTANT: systemd-tmpfiles a+ rules REPLACE the entire ACL via acl_set_file().
       # If multiple a+ rules target the same path, the last one wins and wipes previous
-      # entries. We must generate a SINGLE a+ (and A+) rule per directory that includes
+      # entries. We must generate a SINGLE a+ rule per directory that includes
       # ALL users, not one rule per user.
+      # Deliberately no recursive A+ rule: it walked every POOL tree inside
+      # systemd-tmpfiles-setup (4.5 min, blocking sysinit.target on every boot).
+      # apply-generated-acls below does the recursive pass without blocking boot.
       systemd.tmpfiles.rules = lib.concatLists (
         lib.mapAttrsToList (
           directory: uids:
@@ -70,7 +73,6 @@ in
           in
           [
             "a+ ${directory} - - - - ${userAcls}g::---,m::rwx"
-            "A+ ${directory} - - - - ${userAcls}g::---,m::rwx"
           ]
         ) cfg
       );
