@@ -257,7 +257,6 @@ in
   # allows 443 from Cloudflare ranges only — so the LAN path matters).
   environment.etc."knot/resolv.conf".text = ''
     nameserver 10.1.0.1
-    nameserver fdcd:2022:1118::1
   '';
   # Restart the knot when its bind-mounted resolv.conf changes
   # (the module only triggers on config.toml).
