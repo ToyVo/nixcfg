@@ -116,6 +116,7 @@ in
     };
   };
   boot = {
+    plymouth.enable = false; # headless
     loader = {
       systemd-boot.enable = true;
       efi.canTouchEfiVariables = true;

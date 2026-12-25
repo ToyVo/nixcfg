@@ -160,6 +160,7 @@ in
     };
   };
   boot = {
+    plymouth.enable = false; # headless
     kernel.sysctl = {
       # Prevent IP spoofing
       "net.ipv4.conf.all.rp_filter" = 1;
