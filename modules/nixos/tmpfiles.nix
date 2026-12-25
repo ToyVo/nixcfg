@@ -106,6 +106,15 @@ in
                   find "${directory}" -type d -exec ${pkgs.acl}/bin/setfacl -d -m m::rwx,u:${toString uid}:rwx {} + || true
                   find "${directory}" -type d -name ".ssh" -exec ${pkgs.acl}/bin/setfacl -R -x u:${toString uid} {} + || true
                   find "${directory}" -type d -name ".ssh" -exec ${pkgs.acl}/bin/setfacl -R -d -x u:${toString uid} {} + || true
+                  # Private-key dirs: also drop the mask to --- (files pass
+                  # above sets m::rw-, which ssh rejects as "too open" on
+                  # 0400 keys and would expose them to the named users).
+                  # Default-mask --- keeps new files (e.g. secretspec sync)
+                  # inheriting a clean mask despite default ACLs above.
+                  find "${directory}" -type d \( -name ".ssh" -o -name "secretspec-keys" \) -exec ${pkgs.acl}/bin/setfacl -R -m m::--- {} + || true
+                  find "${directory}" -type d \( -name ".ssh" -o -name "secretspec-keys" \) -exec ${pkgs.acl}/bin/setfacl -R -d -m m::--- {} + || true
+                  find "${directory}" -type d -name "secretspec-keys" -exec ${pkgs.acl}/bin/setfacl -R -x u:${toString uid} {} + || true
+                  find "${directory}" -type d -name "secretspec-keys" -exec ${pkgs.acl}/bin/setfacl -R -d -x u:${toString uid} {} + || true
                 fi
               '') uids
             ) cfg
