@@ -271,7 +271,12 @@ in
   # the wire 2026-12-24), making every knot->spindle DID resolution
   # fail instantly with no network traffic. Disable it; glibc then
   # uses NSS modules (files/dns) directly in-process, proven working.
-  services.nscd.enable = lib.mkForce false;
+  # Keep nscd (systemd NSS modules require it) but disable its hosts
+  # cache: glibc then bypasses nscd for getaddrinfo and uses the
+  # files/dns NSS modules in-process, which work correctly.
+  services.nscd.config = ''
+    enable-cache hosts no
+  '';
   services = {
     cockpit = {
       enable = true;
