@@ -110,31 +110,15 @@ let
         svcTargetName = ".";
         svcParams = "alpn|h2";
       }
-      # Tangled knot/spindle: same A/AAAA/HTTPS triplet pattern as git/cache
+      # Tangled spindle: same A/AAAA/HTTPS triplet pattern as git/cache
       # above (LAN edge at the router, no ECH param; public DNS via dyndns).
-      {
-        name = "knot";
-        ttl = "300";
-        type = "A";
-        value = "10.1.0.1";
-        zone = "toyvo.dev";
-      }
-      {
-        name = "knot";
-        ttl = "300";
-        type = "AAAA";
-        value = "${ipv6NetworkPrefix}::1";
-        zone = "toyvo.dev";
-      }
-      {
-        name = "knot";
-        ttl = "300";
-        type = "HTTPS";
-        zone = "toyvo.dev";
-        svcPriority = "1";
-        svcTargetName = ".";
-        svcParams = "alpn|h2";
-      }
+      # NOTE: no LAN override for knot.toyvo.dev (removed 2026-12-24):
+      # the spindle's guest DNS proxy forwards via this resolver and
+      # strips private-range answers, so the override's 10.1.0.1 made
+      # knot.toyvo.dev unresolvable inside microVMs (clones failed).
+      # LAN git-over-SSH uses the router IP directly via ssh config
+      # HostName (modules/home/users/toyvo.nix); LAN https hairpins
+      # via the public (proxied) records.
       {
         name = "spindle";
         ttl = "300";

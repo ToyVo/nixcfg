@@ -251,10 +251,12 @@ in
             };
             "knot.toyvo.dev" = {
               User = "toyvo.dev";
-              # mkDefault: off-LAN hosts whose public DNS is Cloudflare-
-              # proxied (no SSH) override HostName to the nas's NetBird IP
-              # in their per-host home.nix (oracle-cloud, Protectli).
-              HostName = lib.mkDefault "knot.toyvo.dev";
+              # mkDefault: LAN hosts go straight to the router relay IP
+              # (no LAN DNS override for knot.toyvo.dev — the spindle
+              # guest DNS proxy strips private answers, breaking clones).
+              # Off-LAN hosts (oracle-cloud, Protectli) override HostName
+              # to the nas's NetBird IP in their per-host home.nix.
+              HostName = lib.mkDefault "10.1.0.1";
               IdentitiesOnly = "yes";
               Port = "22";
               IdentityFile = [
