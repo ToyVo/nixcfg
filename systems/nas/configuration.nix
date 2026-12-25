@@ -246,42 +246,19 @@ in
   # which conflicts with podman dockerCompat above. We run spindle's microVM
   # engine (no docker needed); podman's compat socket remains for anything else.
   virtualisation.docker.enable = lib.mkForce false;
-  # The knot's validating resolver (hickory) rejects Technitium's
-  # negative-trust-anchor answers for toyvo.dev (EDE 33 in dig output),
-  # so it could never resolve spindle.toyvo.dev (outbox retries since
-  # 2026-12-24 08:21; /etc/hosts pin did not help — hickory ignores it).
-  # Give the knot unit a public resolver via bind-mounted resolv.conf;
-  # LAN DNS for everything else is unchanged.
+  # Knot resolver = LAN Technitium via bind-mounted resolv.conf.
+  # Diagnosis (2026-12-24 debug logs): DID resolution starts with an
+  # _atproto.spindle.toyvo.dev TXT lookup; before the zone was
+  # DNSSEC-signed that failed validation and every attempt died there.
+  # Now signed, Technitium forwards the TXT query (public signed
+  # NODATA) and returns the dialable LAN override answers for A/AAAA.
+  # The public spindle record is DNS-only -> oracle (no synthesized
+  # AAAA, and direct oracle:443 is unreachable from the nas — OCI
+  # allows 443 from Cloudflare ranges only — so the LAN path matters).
   environment.etc."knot/resolv.conf".text = ''
-    nameserver 127.0.0.1
+    nameserver 10.1.0.1
+    nameserver fdcd:2022:1118::1
   '';
-  # Loopback dnsmasq for the knot unit only: forwards to public
-  # resolvers but strips AAAA answers. Cloudflare synthesizes AAAA
-  # for proxied records and this network has no public IPv6, so the
-  # knot's resolver kept choosing the unreachable AAAA for
-  # spindle.toyvo.dev. A-only answers validate (zone is DNSSEC-signed)
-  # and dial the CF edge over IPv4. Loopback-only; LAN DNS unaffected.
-  services.dnsmasq = {
-    enable = true;
-    settings = {
-      port = 53;
-      "bind-interfaces" = true;
-      "listen-address" = "127.0.0.1";
-      server = [
-        "1.1.1.1"
-        "8.8.8.8"
-      ];
-      "cache-size" = 512;
-      "filter-AAAA" = true;
-      # Without no-resolv, dnsmasq also queries the system resolv.conf
-      # servers (Technitium) via resolv-file and happily returns
-      # synthesized LAN answers — defeating the filter's purpose.
-      "no-resolv" = true;
-      # dnsmasq also serves /etc/hosts by default — the spindle/cache
-      # pins there would shadow upstream answers with LAN IPs.
-      "no-hosts" = true;
-    };
-  };
   # Restart the knot when its bind-mounted resolv.conf changes
   # (the module only triggers on config.toml).
   systemd.services.knot-rs.restartTriggers = [
