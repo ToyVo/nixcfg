@@ -28,6 +28,21 @@
 
 - [ ] Sync rotated secrets to k8s (`kubectl create secret` / secretspec from Mac — pass provider is dead on headless hosts) and redeploy affected hosts (`deploy .#nas`, router, cluster secrets) so old values die everywhere.
 
+## steamdeck kernel: remote builder + trimmed Jovian config (2026-12-24)
+
+Inventory taken live on steamdeck-nixos (kernel 7.3.5-valve1): AMD Van Gogh APU (Zen 2), Phison NVMe, O2 SD reader, Realtek RTL8822CE Wi-Fi/BT (`13d3:3553`), Valve controller (`28de:1205`), CS35L41/ACP5x audio. Root+home+SD all btrfs, /boot vfat. Running config: 9,917 enabled options (7,234 `=m`, 2,685 `=y`), 7,408 `.ko` files / 147MiB module tree, only 198 modules loaded. No dock was attached during inventory — dock-dependent Tier B below is NOT yet answered.
+
+Remote building wired in code 2026-12-24 (not yet deployed):
+
+- [x] NAS builder user `nix-remote-builder` (system user, key-only, `nix.settings.trusted-users`) in `systems/nas/configuration.nix`; public key `keys/nix_remote_builder_ed25519.pub` via `homelab.publicKeys`.
+- [x] Deck: `nix.distributedBuilds + buildMachines` → `ssh://nix-remote-builder@10.1.0.3:2222` (ssh-ng, non-mandatory local fallback, speedFactor 2), `builders-use-substitutes`, NAS host key pinned in `programs.ssh.knownHosts` (`systems/steamdeck/configuration.nix`).
+- [ ] Deploy + prove: `deploy .#nas`, then switch the deck, then verify a build uses the NAS (e.g. `nix build` something uncached with `--dry-run` + `-vv` showing the ssh-ng builder; kernel toplevel dry-run should show no local kernel build). NOTE: deck interactive `ssh toyvo@nas` was broken (missing sops identity) — FIXED 2026-12-24 via the HM secretspec-keys normalization (see boot-race sweep below).
+- [x] Builder key migrated to vault + deck *system* secretspec (2026-12-24): vault items `SSH_NIX_REMOTE_BUILDER_AUTH_MLDSA44_ED25519{,_PUB}` (registered in root `secretspec.toml`); deck `systems/steamdeck/secretspec.toml` + `services.secretspec` (systemd activation, fs PAT login at `/var/lib/secretspec/proton-pass-pat`, secret 0400 root at `/run/secretspec/current/secrets/SSH_NIX_REMOTE_BUILDER_AUTH_MLDSA44_ED25519`) in `systems/steamdeck/configuration.nix`; `sshKey` points at it (verified in built closure: `/etc/nix/machines` = `ssh-ng://nix-remote-builder@10.1.0.3:2222 … /run/secretspec/current/…`). NAS builder user now authorizes `homelab.publicKeys."ssh_nix_remote_builder_auth_mldsa44_ed25519.pub"` (keypair match verified). The plain-ed25519 imperative keypair generated earlier is superseded — delete `~/.local/state/nix-remote-builder/` on the deck once remote building is proven after deploy. (A private-key file briefly sat in `keys/` — gitignored there, moved to `~/.local/state/nix-remote-builder/`; never commit it.)
+- [ ] Ensure NAS-built kernels actually serve to the deck away from home: remote-built outputs land in the NAS store (Harmonia, priority 30) but can GC — confirm retention/signing, or push built toplevels explicitly. Ties into the existing `- [ ] setup forwarding to binary cache/nas with nix.settings.post-build-hook` item below.
+- [ ] Tier A kernel trim (no-brainer cuts, do after remote building is proven): non-AMD GPUs (i915/nouveau/ast/komeda/MIPI bridges; keep amdgpu + simpledrm/efifb fallback), non-Realtek Wi-Fi/BT vendors (keep rtw88_8822ce + generic btusb), non-AMD x86-platform laptop drivers, staging/media/IIO/comedi/firewire/greybus trees, `DEBUG_INFO`/DWARF/BTF off (big compile-time/RAM win), Zen 2 CPU tuning instead of generic x86-64. Keep loaded-today drivers regardless (hid_nintendo/hid_playstation/hid_steam, kvm_amd, spi_amd, sdhci_pci, snd_sof_amd_vangogh, cs35l41).
+- [ ] Tier B kernel trim (BLOCKED on dock inventory — plug the dock in and re-run `lsusb`/`lsmod`/`lspci` docked first): USB-Ethernet chip in the hub (r8152/asix/ax88179?), USB storage/UAS + external-drive filesystems (keep vfat/exfat/ext4 for USB sticks/SD game cards unless confirmed unused; confirmed-unused candidates: xfs, f2fs, ntfs3, NFS/CIFS client+server, erofs), DisplayLink/HDMI adapters, USB audio.
+- [ ] Approach 3 (prebuild in CI, deck only substitutes): `.tangled/workflows/build-hosts.yml` already builds the steamdeck toplevel on Spindle (microVM on nas, store shared with Harmonia per `systems/nas/configuration.nix` spindle notes) — user is restoring Spindle after the Forgejo→Tangled move (2026-12-24). Remaining: make the pipeline push/retain the built kernel in Harmonia on every Jovian bump so a traveling deck never builds locally.
+
 ## HM secretspec boot race sweep (2026-12-24)
 
 - [ ] Apply the Protectli fix (`systems/Protectli/home.nix` +
@@ -39,7 +54,11 @@
   `.local/state/secretspec-keys`, `.local/share/proton-pass-cli` on
   tmpfs-root hosts. On Protectli the race broke git/jj signing
   (`git_toyvo_sign_rsa4096.pub: No such file or directory`) after the
-  2026-12-24 reboot. Desktop/Mac hosts with a real login keyring may
+  2026-12-24 reboot. **steamdeck done 2026-12-24** (fs provider + retry
+  ported to `systems/steamdeck/secretspec-hm.nix`; PAT login failed under
+  the kernel-keyring provider in the HM service context, verified fixed
+  via manual activation: 14 secrets resolved, `secretspec-keys` populated,
+  ssh to nas works). Desktop/Mac hosts with a real login keyring may
   not need the fs provider — judge per host.
 
 ## framework: Qwen4-35B-A3B for pi at ~500k ctx (2026-12-14)

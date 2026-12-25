@@ -225,6 +225,23 @@ in
     };
   };
   users.users.agent.home = lib.mkForce "/mnt/POOL/agent";
+  # Remote nix builder for the steamdeck (and any host that holds the
+  # matching private key): key-only system user, trusted by the local
+  # daemon. Private half is vault item
+  # SSH_NIX_REMOTE_BUILDER_AUTH_MLDSA44_ED25519, delivered to the deck
+  # by its system-level secretspec; only the public half is in git.
+  users = {
+    users.nix-remote-builder = {
+      isSystemUser = true;
+      group = "nix-remote-builder";
+      shell = pkgs.bash;
+      openssh.authorizedKeys.keys = [
+        homelab.publicKeys."ssh_nix_remote_builder_auth_mldsa44_ed25519.pub"
+      ];
+    };
+    groups.nix-remote-builder = { };
+  };
+  nix.settings.trusted-users = [ "nix-remote-builder" ];
   # The tangled spindle module unconditionally enables virtualisation.docker,
   # which conflicts with podman dockerCompat above. We run spindle's microVM
   # engine (no docker needed); podman's compat socket remains for anything else.
