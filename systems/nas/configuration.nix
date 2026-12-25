@@ -266,10 +266,12 @@ in
   systemd.services.knot-rs.serviceConfig.BindReadOnlyPaths = [
     "/etc/knot/resolv.conf:/etc/resolv.conf"
   ];
-  # TEMPORARY trace for knot->spindle DID resolution failures
-  # (revert once diagnosed; remove this override).
-  systemd.services.knot-rs.environment.RUST_LOG =
-    "knot_atproto=trace,hickory_resolver=trace,hickory_proto=trace,reqwest=trace,hyper_util=trace";
+  # nscd (nsncd) wedges on getaddrinfo requests for spindle.toyvo.dev
+  # from the knot process (request sent, never answered — captured on
+  # the wire 2026-12-24), making every knot->spindle DID resolution
+  # fail instantly with no network traffic. Disable it; glibc then
+  # uses NSS modules (files/dns) directly in-process, proven working.
+  services.nscd.enable = lib.mkForce false;
   services = {
     cockpit = {
       enable = true;
