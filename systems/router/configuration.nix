@@ -119,10 +119,6 @@ let
         value = "10.1.0.1";
         zone = "toyvo.dev";
       }
-      # NOTE: no LAN override for spindle.toyvo.dev (removed 2026-12-24):
-      # the knot's validating resolver (hickory) rejects Technitium's
-      # unsigned synthesized answers, so its outbox could never reach
-      # the spindle. LAN clients hairpin via the public records instead.
       {
         name = "knot";
         ttl = "300";
@@ -139,10 +135,6 @@ let
         svcTargetName = ".";
         svcParams = "alpn|h2";
       }
-      # spindle LAN overrides restored: the knot no longer uses this
-      # resolver (bind-mounted public resolv.conf on the nas, and the
-      # public spindle record is DNS-only -> oracle), so synthesized
-      # LAN answers only affect LAN clients, who reach the router edge.
       {
         name = "spindle";
         ttl = "300";
@@ -603,16 +595,11 @@ in
     };
     cloudflare-dyndns = {
       enable = true;
-      # spindle.toyvo.dev intentionally absent: its public record is a
-      # manual DNS-only A -> oracle VPS (whose Caddy proxies back over
-      # NetBird). Proxied records get Cloudflare-synthesized AAAA
-      # answers, unreachable here (no public IPv6), which broke the
-      # knot's spindle DID resolution. dyndns would re-proxy/overwrite
-      # the record within one cycle if listed.
       domains = [
         "toyvo.dev"
         "cache.toyvo.dev"
         "knot.toyvo.dev"
+        "spindle.toyvo.dev"
       ];
       proxied = true;
       apiTokenFile = config.services.secretspec.secrets.CLOUDFLARE_W_DNS_R_ZONE_TOKEN.path;

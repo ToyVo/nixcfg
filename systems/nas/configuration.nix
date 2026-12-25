@@ -90,11 +90,6 @@ in
     # excluded from using it as a substituter (nixcfg.nix.excludeOwnCache),
     # but trusted users and CI can still pick it up from this flake's public
     # nixConfig, and the WAN path back in (hairpin) is broken.
-    # NOTE: spindle.toyvo.dev deliberately NOT pinned here: with the
-    # pin present, glibc getaddrinfo in the knot process queries nscd
-    # for it and nsncd never replies (strace-verified 2026-12-24),
-    # wedging every knot->spindle DID resolution. Via DNS it reaches
-    # the LAN override answers instead.
     hosts."${homelab.router.ip}" = [ "cache.toyvo.dev" ];
     firewall = {
       allowedTCPPorts = [
@@ -244,34 +239,15 @@ in
   # which conflicts with podman dockerCompat above. We run spindle's microVM
   # engine (no docker needed); podman's compat socket remains for anything else.
   virtualisation.docker.enable = lib.mkForce false;
-  # Knot resolver = LAN Technitium via bind-mounted resolv.conf.
-  # Diagnosis (2026-12-24 debug logs): DID resolution starts with an
-  # _atproto.spindle.toyvo.dev TXT lookup; before the zone was
-  # DNSSEC-signed that failed validation and every attempt died there.
-  # Now signed, Technitium forwards the TXT query (public signed
-  # NODATA) and returns the dialable LAN override answers for A/AAAA.
-  # The public spindle record is DNS-only -> oracle (no synthesized
-  # AAAA, and direct oracle:443 is unreachable from the nas — OCI
-  # allows 443 from Cloudflare ranges only — so the LAN path matters).
-  environment.etc."knot/resolv.conf".text = ''
-    nameserver 10.1.0.1
-  '';
-  # Restart the knot when its bind-mounted resolv.conf changes
-  # (the module only triggers on config.toml).
-  systemd.services.knot-rs.restartTriggers = [
-    config.environment.etc."knot/resolv.conf".source
-  ];
-  systemd.services.knot-rs.serviceConfig.BindReadOnlyPaths = [
-    "/etc/knot/resolv.conf:/etc/resolv.conf"
-  ];
-  # nscd (nsncd) wedges on getaddrinfo requests for spindle.toyvo.dev
-  # from the knot process (request sent, never answered — captured on
-  # the wire 2026-12-24), making every knot->spindle DID resolution
-  # fail instantly with no network traffic. Disable it; glibc then
-  # uses NSS modules (files/dns) directly in-process, proven working.
-  # Keep nscd (systemd NSS modules require it) but disable its hosts
-  # cache: glibc then bypasses nscd for getaddrinfo and uses the
-  # files/dns NSS modules in-process, which work correctly.
+  # The spindle verifies knot service-auth tokens by resolving the
+  # knot's did:web through idresolver, whose SSRF dialer refuses private
+  # addresses unless IDRESOLVER_DEV=1 (SPINDLE_SERVER_DEV doesn't cover
+  # it). knot.toyvo.dev resolves to router LAN/ULA addresses from here,
+  # so without this every knot notifyEvent got a 503.
+  systemd.services.spindle.environment.IDRESOLVER_DEV = "1";
+  # nsncd was seen (strace, 2026-12-24) never answering a knot
+  # getaddrinfo for spindle.toyvo.dev while an /etc/hosts pin existed.
+  # The pin is gone, so this is probably unnecessary; see todos.md.
   services.nscd.config = ''
     enable-cache hosts no
   '';
@@ -304,6 +280,15 @@ in
           # Port 22 so Tangled's portless clone URLs work; sshd moved to 2222.
           ssh_listen_addr = "[::]:22";
         };
+        # The knot's outbound HTTP client (DID resolution, spindle
+        # notices) uses netguard::GuardedResolver, which drops every
+        # resolved address in 10/8, 100.64/10, fc00::/7 etc. and fails the
+        # request as a reqwest "connect: error sending request". From the
+        # nas, spindle.toyvo.dev only resolves to the router's LAN/ULA
+        # addresses (and the public path to oracle is closed to us), so
+        # with the guard on knot->spindle could never connect. Same
+        # tradeoff as the spindle's `dev = true`; admission is closed.
+        http.block_private_addresses = false;
         atproto.plc_directory = "https://plc.directory";
         contact.email = "toyvo@toyvo.dev";
         # Explicit even though it's the module default: one-way door per repo.
