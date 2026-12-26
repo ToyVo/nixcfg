@@ -15,15 +15,9 @@
     inputs.nvf.homeModules.nvf
     inputs.secretspec.homeModules.default
   ];
-  # knot.toyvo.dev's public record is Cloudflare-proxied (HTTPS only, no
-  # SSH), so git-over-SSH pushes must dial the nas's NetBird IP directly.
-  # Scoped to SSH HostName (not /etc/hosts) so HTTPS fetches still resolve
-  # via Cloudflare -> Traefik :443. HostKeyAlias keeps the known_hosts
-  # entry keyed by the public name.
-  programs.ssh.settings."knot.toyvo.dev" = {
-    HostName = "100.89.162.33";
-    HostKeyAlias = "knot.toyvo.dev";
-  };
+  # knot.toyvo.dev: off-LAN fallback to the nas's NetBird IP (with
+  # HostKeyAlias) is defined in modules/home/users/toyvo.nix — the
+  # LAN router-relay probe fails here and the fallback takes over.
   nixpkgs = {
     overlays = [
       inputs.nixpkgs-esp-dev.overlays.default
