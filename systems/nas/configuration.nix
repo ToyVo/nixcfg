@@ -335,6 +335,12 @@ in
       # above (owner + allowlist). sharePrivateBuilds stays false, so
       # private repos' builds are not uploaded to the shared cache.
       pipelines.nixCache.uploadUrl = "local";
+      # Guests only trust cache.nixos.org by default, so everything
+      # served by our harmonia (and spindle's own imported paths) was
+      # ignored as unsigned and rebuilt from source in every VM.
+      pipelines.nixCache.trustedPublicKeys = [
+        "cache.toyvo.dev:6bv4Qc2/SVaWnWzDOUcoB4pT3i3l4wcM+WrhRBFb7E4="
+      ];
     };
     harmonia.cache = {
       enable = true;
