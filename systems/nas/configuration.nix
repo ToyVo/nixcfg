@@ -321,6 +321,9 @@ in
       keyPath = config.services.secretspec.secrets.TANGLED_SPINDLE_KEY_PEM.path;
       contact.email = "toyvo@toyvo.dev";
       artifactStores.s3.bucket = ""; # local disk only; module default is Tangled's bucket
+      # Default 5m timeout kills real builds (nixcfg hosts/packages take
+      # hours). Operator-wide; override per-repo with spindle quotas if needed.
+      pipelines.workflowTimeout = "4h";
       pipelines.nixCache.readUrls = [
         "https://cache.nixos.org"
         "https://cache.toyvo.dev"
