@@ -18,10 +18,10 @@
     ../../modules/os/users/toyvo.nix
     ../../modules/nixos/ids.nix
     ../../modules/nixos/boot.nix
-    ../../modules/nixos/networking.nix
+    ../../modules/nixos/network/networking.nix
     ../../modules/nixos/system.nix
     ../../modules/nixos/monitoring
-    ../../modules/nixos/netbird.nix
+    ../../modules/nixos/network/netbird.nix
     ../../modules/nixos/containers/minecraft.nix
     ../../modules/nixos/containers/vintagestory.nix
     ../../modules/nixos/containers/terraria.nix

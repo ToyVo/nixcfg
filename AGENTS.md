@@ -94,7 +94,19 @@ in
 
 ### Package Structure
 
-Each package directory has a `package.nix` entry point:
+Entry point is always `default.nix` (package directories have no
+`package.nix`). Two shapes, chosen by whether the package needs
+version pinning:
+
+- **Simple** — `default.nix` is the whole derivation inline.
+- **Version-tracked** — `derivation.nix` holds the derivation,
+  `versions.json` pins the upstream source (kept in sync with
+  `flake.lock`/`.tack` by the update tooling), and `default.nix` is
+  the `callPackage` shim wiring them together. Use this shape when
+  an update script or tack pin needs a machine-readable version;
+  don't add `versions.json` to packages nothing updates automatically.
+
+Inline `default.nix` example:
 
 ```nix
 { lib
@@ -190,6 +202,14 @@ Registration is filesystem-derived: `configurations/default.nix` scans `systems/
 (e.g., `nixosConfigurations.nas` from `systems/nas/`). There is no registry to
 edit — adding the directory (with its entry file) is enough.
 
+The same hostname appearing in both trees is intentional, not duplication:
+`MacBook-Pro` has a NixOS config (`systems/`, dual-boot) and a nix-darwin
+config (`configurations/darwin/`); `steamdeck` and `pixel10a` pair a NixOS
+config in `systems/` with a standalone `homeConfiguration` in
+`configurations/home/`. Work Macs live in `configurations/darwin/` named by
+hardware serial (`FQ-M-<serial>/`) since they have no stable hostname in
+this repo.
+
 ### Homelab Service Registry (`homelab.nix`)
 
 `homelab.nix` is the single source of truth for homelab hosts and the services
@@ -200,7 +220,7 @@ metadata (`displayName`, `description`, `category`, `icon`, `widget`).
 
 Consumers:
 
-- `modules/nixos/k3s-edge.nix` (manifests deployed from the nas) — generates an IngressRoute `<subdomain>.<domain>` → `http://<host ip>:<port>` for every service on a
+- `modules/nixos/k3s/edge.nix` (manifests deployed from the nas) — generates an IngressRoute `<subdomain>.<domain>` → `http://<host ip>:<port>` for every service on a
   `10.1.0.0/16` or `10.200.0.0/16` host, served by the single Traefik DaemonSet pinned to the router. TLS uses the `*.diekvoss.net` /
   `*.toyvo.dev` wildcard ACME certs (Cloudflare DNS challenge, synced into the cluster). See
   "Domains and Public Exposure" below for how route visibility is chosen.

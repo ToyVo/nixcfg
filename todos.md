@@ -269,18 +269,24 @@ NUR omits); local `nix-build -f .` still gets full tack.
 Phases 1–3 of the 2026-12-31 cleanup (secretspec-HM dedupe, dead-code
 removal, stale-text sweep) are done. Remaining organization work:
 
-- [ ] `modules/nixos/` grouping: flat `k3s-*.nix` vs `containers/` vs
-  `services/` vs `monitoring/` is inconsistent; registry keys mix kebab
-  (`k3s-starr`) and snake_case (`minecraft_container`).
-- [ ] Host layout: `MacBook-Pro`/`steamdeck`/`pixel10a` exist in both
-  `systems/` and `configurations/`; work Macs named by serial (`FQ-M-…`).
-  Document or consolidate the boundary.
-- [ ] `pkgs/` entry-point convention: `default.nix` only vs
-  `default.nix`+`derivation.nix`+`versions.json` (8 of 21) with no stated rule.
-- [ ] God-files: `modules/nixos/k3s-starr.nix` (~1375 lines),
-  `systems/router/configuration.nix` (~895), `systems/nas/configuration.nix`
-  (~881), `systems/Protectli/configuration.nix` (~817) — split by concern
-  (router `kea.nix` and nas `samba.nix`/`k8s-sync.nix` are the pattern).
+- [x] `modules/nixos/` grouping (2026-12-31): k3s apps under `k3s/`
+  (`k3s-starr` split per-app under `k3s/starr/`), services unified under
+  `services/`, `desktop/` (cosmic/gaming/kanata), `network/`
+  (networking/netbird); flat top level is core OS only. Registry keys
+  keep their names (container keys gained kebab primary names +
+  snake_case aliases).
+- [x] Host layout documented in AGENTS.md (2026-12-31): dual presence is
+  intentional (dual-boot / standalone homeConfigurations / serial-named
+  work Macs).
+- [x] `pkgs/` entry-point convention documented in AGENTS.md (2026-12-31):
+  `default.nix` always; `derivation.nix`+`versions.json` only for
+  version-tracked packages.
+- [x] God-files split by concern (2026-12-31): `k3s-starr` per-app modules;
+  router DNS/units → `systems/router/dns.nix`, disks → `disko.nix`;
+  nas Tangled → `tangled.nix`, Hermes → `hermes.nix`. Remaining:
+- [ ] `systems/Protectli/configuration.nix` is still ~760 lines (its
+  `services` block — kea/netbird/monitoring — could extract like router's
+  `dns.nix`); lower priority, no known pain.
 - [ ] Rebuild a repo-maintainer against Tangled (clean attempt; the
   Forgejo-polling incarnation was retired 2026-12-31).
 - [ ] The `docs/superpowers/` plans/specs archive (historical design docs) — decide keep vs archive.

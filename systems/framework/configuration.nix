@@ -18,14 +18,14 @@
     ../../modules/os/users/toyvo.nix
     ../../modules/nixos/ids.nix
     ../../modules/nixos/boot.nix
-    ../../modules/nixos/networking.nix
+    ../../modules/nixos/network/networking.nix
     ../../modules/nixos/system.nix
-    ../../modules/nixos/k3s.nix
-    ../../modules/nixos/netbird.nix
+    ../../modules/nixos/k3s/default.nix
+    ../../modules/nixos/network/netbird.nix
     ../../modules/nixos/nix-ld.nix
-    ../../modules/nixos/gaming.nix
-    ../../modules/nixos/services/desktopManager/cosmic.nix
-    ../../modules/nixos/llama-server.nix
+    ../../modules/nixos/desktop/gaming.nix
+    ../../modules/nixos/desktop/cosmic.nix
+    ../../modules/nixos/services/llama-server.nix
     inputs.catppuccin.nixosModules.catppuccin
     inputs.disko.nixosModules.disko
     inputs.home-manager.nixosModules.default
