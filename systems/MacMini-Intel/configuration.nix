@@ -110,9 +110,8 @@
   };
   services.openssh.enable = true;
   # Provision k3s-token from Proton Pass at runtime (Protectli/nas
-  # pattern). sops secret retained as instant rollback during the pilot.
-  # NOTE: the Proton Pass PAT is NOT in sops — imperative per-machine file
-  # at /var/lib/secretspec/proton-pass-pat (0600 root), like the age key.
+  # pattern). The Proton Pass PAT lives in an imperative per-machine
+  # file at /var/lib/secretspec/proton-pass-pat (0600 root), like the age key.
   services.secretspec = {
     enable = true;
     manifest = pkgs.writeText "macmini-intel-secretspec.toml" (builtins.readFile ./secretspec.toml);

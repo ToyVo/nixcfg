@@ -206,11 +206,10 @@ in
     system.enable = true;
     boot.enable = true;
   };
-  # NOTE: the Proton Pass PAT is NOT in sops. Like the age key at
-  # at /var/lib/secretspec/proton-pass-pat (0600 root), provisioned by hand
-  # on the host. See the ExecStartPre hook below.
-  # Protectli pilot: provision k3s-token from Proton Pass at runtime.
-  # sops secret retained as instant rollback (repoint tokenFile above).
+  # The Proton Pass PAT lives at /var/lib/secretspec/proton-pass-pat
+  # (0600 root), like the age key, provisioned by hand on the host.
+  # See the ExecStartPre hook below.
+  # Provision k3s-token from Proton Pass at runtime.
   services.secretspec = {
     enable = true;
     # Dedicated per-host manifest (only K3S_TOKEN): the root manifest would

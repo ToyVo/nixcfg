@@ -35,14 +35,10 @@
   tempo = ./monitoring/tempo.nix;
   podman = ./podman.nix;
   cosmic = ./services/desktopManager/cosmic.nix;
-  gnome = ./services/desktopManager/gnome.nix;
-  plasma = ./services/desktopManager/plasma.nix;
-  xfce = ./services/desktopManager/xfce.nix;
   minecraft = ./services/minecraft.nix;
   ollama = ./services/ollama.nix;
   llama-server = ./llama-server.nix;
   protonmail-bridge = ./services/protonmail-bridge.nix;
-  repo-maintainer = ./services/repo-maintainer.nix;
   signal-cli = ./services/signal-cli.nix;
   syncthing = ./syncthing.nix;
   tmpfiles = ./tmpfiles.nix;

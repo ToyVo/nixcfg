@@ -146,7 +146,7 @@ stdenv.mkDerivation rec {
 ### Secrets Management
 
 - Uses SecretSpec (cachix/secretspec PR #569 Nix integration) with Proton Pass as the value store; sops-nix was fully removed 2026-12-23
-- Per-host value-free manifests (`systems/<host>/secretspec.toml`, `toyvo-secretspec.toml` for HM) via `pkgs.writeText`; root `secretspec.toml` is the canonical key registry
+- Per-host value-free manifests (`systems/<host>/secretspec.toml` for system; the shared `modules/home/toyvo-secretspec.toml` for HM, wired up by `modules/home/secretspec.nix`) via `pkgs.writeText`; root `secretspec.toml` is the canonical key registry
 - Each machine has an imperative PAT file (root `/var/lib/secretspec/proton-pass-pat`, toyvo `~/.local/state/protonpass/proton-pass-pat`, both 0600) — never in git/Nix store; PAT sessions expire after 2h and are lazily renewed by login hooks
 - **Never commit unencrypted secrets**; seed vault items programmatically (`secretspec set --from-file`), never by paste (PEM whitespace mangling)
 - nas additionally syncs vault → k8s Secrets hourly (`secretspec-k8s-sync` unit)
@@ -292,9 +292,9 @@ Configured substituters:
 
 - `https://cache.nixos.org`
 - `https://nix-community.cachix.org`
-- `https://cache.toyvo.dev` — served by nix-serve on the nas out of its local
+- `https://cache.toyvo.dev` — served by Harmonia on the nas out of its local
   store. Automatically excluded from substituters on the machine serving it
-  (`nixcfg.nix.excludeOwnCache`, defaults to `services.nix-serve.enable`), and
+  (`nixcfg.nix.excludeOwnCache`, defaults to `services.harmonia.cache.enable`), and
   the nas resolves the domain to the router's LAN IP so trusted-user/CI builds
   that pick it up from the flake's `nixConfig` don't hairpin the WAN.
 

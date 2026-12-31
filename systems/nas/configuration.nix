@@ -57,7 +57,6 @@ in
     ../../modules/nixos/monitoring
     ../../modules/nixos/services/ollama.nix
     ../../modules/nixos/services/protonmail-bridge.nix
-    ../../modules/nixos/services/repo-maintainer.nix
     ../../modules/nixos/services/signal-cli.nix
     ../../modules/nixos/syncthing.nix
     ../../modules/nixos/tmpfiles.nix
@@ -362,7 +361,7 @@ in
         # Replaces nix-serve, which is uninstallable on this nixpkgs: its
         # workers need the Nix::Config perl bindings, and no package in-tree
         # provides them anymore, so every worker dies on startup.
-        bind = "[::]:${toString homelab.${hostName}.services.nix-serve.port}";
+        bind = "[::]:${toString homelab.${hostName}.services.harmonia.port}";
         # Match the Priority nix-serve advertised, so clients keep preferring
         # the local cache over cache.nixos.org.
         priority = 30;
@@ -435,7 +434,7 @@ in
     };
   };
 
-  # Set authentik user password from sops secret at activation time
+  # Set authentik DB user password from the secretspec secret at activation time
   systemd.services.postgresql.postStart = lib.mkAfter ''
     ${config.services.postgresql.package}/bin/psql -tAc "ALTER ROLE authentik PASSWORD '$(cat ${config.services.secretspec.secrets.AUTHENTIK_DB_PASSWORD.path})';"
   '';
@@ -514,14 +513,6 @@ in
     enable = true;
     environmentFile = config.services.secretspec.templates."signal-cli.env".path;
   };
-  # Disabled 2026-12-24: it polls the Forgejo API, which no longer exists.
-  # Rebuild against Tangled (or retire) as follow-up; state left untouched.
-  services.repo-maintainer = {
-    enable = false;
-    stateDir = "/mnt/POOL/repo-maintainer";
-    forgejoLogDir = "/mnt/POOL/forgejo/data/actions_log";
-    environmentFile = config.services.secretspec.templates."repo-maintainer.env".path;
-  };
   services.hermes-agent = {
     enable = true;
     user = "agent";
@@ -585,8 +576,7 @@ in
     "PATH=/run/current-system/sw/bin:/nix/var/nix/profiles/default/bin:/etc/profiles/per-user/agent/bin:/mnt/POOL/agent/.nix-profile/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
   ];
 
-  # nas pilot: provision system secrets from Proton Pass at runtime.
-  # sops block below retained as instant rollback during the pilot.
+  # Provision system secrets from Proton Pass at runtime.
   # Dedicated per-host manifest (only nas keys): the root manifest would
   # put all ~90 declarations into the plan as required secrets. writeText
   # keeps the manifest in the toplevel closure — a plain path literal
@@ -635,16 +625,6 @@ in
           SIGNAL_ACCOUNT=${config.services.secretspec.secrets.SIGNAL_ACCOUNT.placeholder}
           SIGNAL_ALLOWED_USERS=${config.services.secretspec.secrets.SIGNAL_ALLOWED_USERS.placeholder}
           SIGNAL_HTTP_URL=http://127.0.0.1:8181
-        '';
-      };
-      # No `units` here on purpose: repo-maintainer is a ~90s cyclic
-      # oneshot (Restart=always). Listing it would make every cycle
-      # Require-pull a full secretspec refresh. It re-reads its env
-      # file on every cycle anyway, so it picks up changes unaided.
-      "repo-maintainer.env" = {
-        content = ''
-          FORGEJO_TOKEN=${config.services.secretspec.secrets.FORGEJO_TOYVO_TOKEN.placeholder}
-          OPENCODE_GO_API_KEY=${config.services.secretspec.secrets.OPENCODE_API_KEY.placeholder}
         '';
       };
       "knot.env" = {
